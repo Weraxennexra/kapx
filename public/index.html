@@ -195,16 +195,6 @@
             margin: 4px 0 0;
         }
 
-        .endpoint-pill {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 12px;
-            color: #cbd5e1;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            padding: 6px 10px;
-            border-radius: 8px;
-        }
-
         .search-row {
             display: flex;
             gap: 12px;
@@ -457,7 +447,7 @@
         </div>
 
         <div class="tabs locked" id="tabsBar" role="tablist">
-            <button class="tab-btn active" data-tab="uidlookup" onclick="switchTab('uidlookup')">UID Lookup</button>
+            <button class="tab-btn active" data-tab="baseinfo" onclick="switchTab('baseinfo')">UID Lookup</button>
             <button class="tab-btn" data-tab="friend" onclick="switchTab('friend')">Arkadaş Listesine Bakma</button>
             <button class="tab-btn" data-tab="kick" onclick="switchTab('kick')">Oyuncuyu Oyundan Atma</button>
             <button class="tab-btn" data-tab="bandev" onclick="switchTab('bandev')">Cihaz Ban</button>
@@ -467,9 +457,8 @@
             <div class="mode-banner">
                 <div>
                     <h2 class="mode-title" id="modeTitle">UID Sorgulama</h2>
-                    <p class="mode-desc" id="modeDesc">By Eşkıya.</p>
+                    <p class="mode-desc" id="modeDesc">Hedef Oyuncunun Bilgilerini Gösterir.</p>
                 </div>
-                <span class="endpoint-pill" id="endpointPill">baseinfo.freesrv.com</span>
             </div>
 
             <div class="search-row">
@@ -506,7 +495,6 @@
             baseinfo: {
                 title: 'UID Sorgulama',
                 desc: 'By Eşkıya.',
-                host: 'baseinfo.freesrv.com',
                 btnText: 'Sorgula',
                 accent: '#3b82f6',
                 glow: 'rgba(59, 130, 246, 0.25)'
@@ -514,7 +502,6 @@
             friend: {
                 title: 'Arkadaş Listesine Bakma İşlemi',
                 desc: 'Hedef Oyuncunun Arkadaş Listesine Bakar',
-                host: 'friendapi.xeon-eb0.workers.dev',
                 btnText: 'Gönder',
                 accent: '#10b981',
                 glow: 'rgba(16, 185, 129, 0.25)'
@@ -522,7 +509,6 @@
             kick: {
                 title: 'Kick  İşlemi',
                 desc: 'Oyuncuyu Oyundan Atar',
-                host: 'kick.xeon-eb0.workers.dev',
                 btnText: 'Kick At',
                 accent: '#f59e0b',
                 glow: 'rgba(245, 158, 11, 0.25)'
@@ -530,7 +516,6 @@
             bandev: {
                 title: 'Cihaz Ban İşlemi',
                 desc: 'Hedef Oyuncuya Cihaz Ban Atar',
-                host: 'bandev2.xeon-eb0.workers.dev/bandev',
                 btnText: 'Uygula',
                 accent: '#ef4444',
                 glow: 'rgba(239, 68, 68, 0.25)'
@@ -559,6 +544,10 @@
                 .replace(/"/g, '&quot;');
         }
 
+        function hasValue(val) {
+            return val !== undefined && val !== null && String(val).trim() !== '';
+        }
+
         function parseJsonIfString(val) {
             if (typeof val !== 'string') return val;
             const trimmed = val.trim();
@@ -572,7 +561,7 @@
 
         function findFieldDeep(node, keyName) {
             if (!node || typeof node !== 'object') return undefined;
-            if (Object.prototype.hasOwnProperty.call(node, keyName) && node[keyName] !== undefined && node[keyName] !== null && node[keyName] !== '') {
+            if (Object.prototype.hasOwnProperty.call(node, keyName) && hasValue(node[keyName])) {
                 return node[keyName];
             }
             for (const val of Object.values(node)) {
@@ -585,7 +574,7 @@
         }
 
         function flattenEntries(node, prefix = '', out = []) {
-            if (node === null || node === undefined || node === '') return out;
+            if (!hasValue(node)) return out;
             if (typeof node !== 'object') {
                 out.push([prefix || 'Değer', String(node)]);
                 return out;
@@ -595,7 +584,7 @@
                     const key = prefix ? `${prefix}[${idx}]` : `[${idx}]`;
                     if (item !== null && typeof item === 'object') {
                         flattenEntries(item, key, out);
-                    } else if (item !== undefined && item !== null && item !== '') {
+                    } else if (hasValue(item)) {
                         out.push([key, String(item)]);
                     }
                 });
@@ -605,7 +594,7 @@
                 const nextKey = prefix ? `${prefix}.${k}` : k;
                 if (v !== null && typeof v === 'object') {
                     flattenEntries(v, nextKey, out);
-                } else if (v !== undefined && v !== null && v !== '') {
+                } else if (hasValue(v)) {
                     out.push([nextKey, String(v)]);
                 }
             }
@@ -685,48 +674,45 @@
             }
 
             if (!parsed || typeof parsed !== 'object') {
-                const text = parsed === undefined || parsed === null || String(parsed).trim() === ''
-                    ? 'Ayıklanacak veri bulunamadı.'
-                    : String(parsed);
+                const text = hasValue(parsed) ? String(parsed) : 'Ayıklanacak veri bulunamadı.';
                 lastPlainCopyText = text;
                 document.getElementById('outputPre').innerHTML = `<div class="status-note">${escapeHtml(text)}</div>`;
                 return;
             }
 
-            const googleObj = parseJsonIfString(findFieldDeep(parsed, 'google'));
-            const facebookObj = parseJsonIfString(findFieldDeep(parsed, 'facebook'));
-            const deviceObj = parseJsonIfString(findFieldDeep(parsed, 'CihazModeli'));
-            const unameVal = findFieldDeep(parsed, 'uname');
-            const countryVal = findFieldDeep(parsed, 'Ülke');
-
             const copyLines = [];
 
+            const googleRaw = findFieldDeep(parsed, 'google');
+            const googleObj = parseJsonIfString(googleRaw);
             if (googleObj && typeof googleObj === 'object') {
                 const gBlock = document.getElementById('googleBlock');
                 const gEntries = [];
-                const order = ['name', 'e-posta', 'id', 'given_name', 'soyadı', 'email_verified', 'platform', 'locale'];
+                const order = ['name', 'e-posta', 'email', 'id', 'given_name', 'soyadı', 'last_name', 'email_verified', 'platform', 'locale'];
                 for (const k of order) {
-                    if (googleObj[k] !== undefined && googleObj[k] !== null && googleObj[k] !== '') {
+                    if (hasValue(googleObj[k])) {
                         gEntries.push([k, String(googleObj[k])]);
                     }
                 }
                 for (const [k, v] of Object.entries(googleObj)) {
-                    if (k === 'resim' || order.includes(k)) continue;
-                    if (v !== undefined && v !== null && v !== '') {
+                    if (k === 'resim' || k === 'picture' || order.includes(k)) continue;
+                    if (hasValue(v)) {
                         gEntries.push([k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
                     }
                 }
-                const avatar = googleObj.resim
-                    ? `<img class="account-avatar" src="${escapeHtml(String(googleObj.resim))}" alt="resim" onerror="this.style.display='none'">`
+                const avatarUrl = googleObj.resim || googleObj.picture;
+                const avatar = hasValue(avatarUrl)
+                    ? `<img class="account-avatar" src="${escapeHtml(String(avatarUrl))}" alt="resim" onerror="this.style.display='none'">`
                     : '';
                 gBlock.innerHTML = `<div class="section-head">Google</div><div class="profile-row">${avatar}<div class="fields-grid">${
                     gEntries.map(([k, v]) => `<div class="field-card"><div class="field-label">${escapeHtml(k)}</div><div class="field-val">${escapeHtml(v)}</div></div>`).join('')
                 }</div></div>`;
                 gBlock.classList.add('visible');
                 gEntries.forEach(([k, v]) => copyLines.push(`google.${k}: ${v}`));
-                if (googleObj.resim) copyLines.push(`google.resim: ${googleObj.resim}`);
+                if (hasValue(avatarUrl)) copyLines.push(`google.resim: ${avatarUrl}`);
             }
 
+            const facebookRaw = findFieldDeep(parsed, 'facebook');
+            const facebookObj = parseJsonIfString(facebookRaw);
             if (facebookObj && typeof facebookObj === 'object') {
                 const fBlock = document.getElementById('facebookBlock');
                 const fEntries = flattenEntries(facebookObj);
@@ -735,19 +721,45 @@
                 fEntries.forEach(([k, v]) => copyLines.push(`facebook.${k}: ${v}`));
             }
 
+            const deviceModelRaw =
+                findFieldDeep(parsed, 'DeviceModel') ??
+                findFieldDeep(parsed, 'CihazModeli') ??
+                findFieldDeep(parsed, 'cihazmodeli') ??
+                findFieldDeep(parsed, 'device');
+            const deviceIdRaw =
+                findFieldDeep(parsed, 'DeviceID') ??
+                findFieldDeep(parsed, 'deviceId') ??
+                findFieldDeep(parsed, 'device_id');
+
+            let deviceObj = parseJsonIfString(deviceModelRaw);
+            if (deviceObj && typeof deviceObj !== 'object' && !Array.isArray(deviceObj)) {
+                deviceObj = hasValue(deviceObj) ? { Model: String(deviceObj) } : null;
+            }
+            if (!deviceObj && hasValue(deviceIdRaw)) {
+                deviceObj = {};
+            }
+            if (deviceObj && typeof deviceObj === 'object' && !Array.isArray(deviceObj) && hasValue(deviceIdRaw)) {
+                if (!Object.prototype.hasOwnProperty.call(deviceObj, 'DeviceID') || !hasValue(deviceObj.DeviceID)) {
+                    deviceObj.DeviceID = String(deviceIdRaw);
+                }
+            }
+
             if (deviceObj && typeof deviceObj === 'object') {
                 const dBlock = document.getElementById('deviceBlock');
                 const dEntries = flattenEntries(deviceObj);
-                dBlock.innerHTML = `<div class="section-head">CihazModeli</div>${renderCards(dEntries)}`;
+                dBlock.innerHTML = `<div class="section-head">Device</div>${renderCards(dEntries)}`;
                 dBlock.classList.add('visible');
-                dEntries.forEach(([k, v]) => copyLines.push(`CihazModeli.${k}: ${v}`));
+                dEntries.forEach(([k, v]) => copyLines.push(`Device.${k}: ${v}`));
             }
 
+            const countryVal = findFieldDeep(parsed, 'Ülke') ?? findFieldDeep(parsed, 'country');
+            const unameVal = findFieldDeep(parsed, 'uname');
+
             const selectedEntries = [];
-            if (countryVal !== undefined && countryVal !== null && String(countryVal).trim() !== '') {
+            if (hasValue(countryVal)) {
                 selectedEntries.push(['Ülke', String(countryVal)]);
             }
-            if (unameVal !== undefined && unameVal !== null && String(unameVal).trim() !== '') {
+            if (hasValue(unameVal)) {
                 selectedEntries.push(['uname', String(unameVal)]);
             }
 
@@ -760,7 +772,7 @@
             } else if (copyLines.length) {
                 outEl.innerHTML = `<div class="status-note">Seçili alanlar yukarıdaki kutulara ayıklandı.</div>`;
             } else {
-                outEl.innerHTML = `<div class="status-note">Seçili alanlardan (CihazModeli, google, uname, Ülke, facebook) veri gelmedi.</div>`;
+                outEl.innerHTML = `<div class="status-note">Seçili alanlardan (DeviceModel, DeviceID, google, uname, Ülke, facebook) veri gelmedi.</div>`;
             }
         }
 
@@ -841,7 +853,6 @@
 
             document.getElementById('modeTitle').textContent = cfg.title;
             document.getElementById('modeDesc').textContent = cfg.desc;
-            document.getElementById('endpointPill').textContent = cfg.host;
             document.getElementById('actionBtn').disabled = false;
             document.getElementById('actionBtn').textContent = cfg.btnText;
 
