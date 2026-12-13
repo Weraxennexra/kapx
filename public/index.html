@@ -749,7 +749,7 @@
 
             if (!accountUid && !accountCountry && !entries.length) {
                 lastPlainCopyText = '';
-                setStatus('Arkadaş listesi boş.');
+                setStatus('Hata , Lütfen Tekrar Deneyin');
                 return;
             }
 
@@ -798,7 +798,7 @@
             }
 
             if (!parsed || typeof parsed !== 'object') {
-                const text = hasValue(parsed) ? String(parsed) : 'Ayıklanacak veri bulunamadı.';
+                const text = hasValue(parsed) ? String(parsed) : 'Hata , Lütfen Tekrar Deneyin';
                 lastPlainCopyText = text;
                 setStatus(text);
                 return;
@@ -931,7 +931,7 @@
             if (copyLines.length) {
                 setStatus('');
             } else {
-                setStatus('Seçili alanlardan (DeviceModel, DeviceID, google, uname, Ülke, facebook) veri gelmedi.');
+                setStatus('Hata , Lütfen Tekrar Deneyin');
             }
         }
 
@@ -1083,8 +1083,8 @@
                 if (activeTab !== currentRequestTab) return;
 
                 hideAllBlocks();
-                lastPlainCopyText = `Hata: ${err.message}`;
-                setStatus(`İstek sırasında hata oluştu: ${err.message}`);
+                lastPlainCopyText = '';
+                setStatus('Hata , Lütfen Tekrar Deneyin');
             } finally {
                 if (activeController === controller) {
                     activeController = null;
