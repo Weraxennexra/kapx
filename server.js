@@ -10,8 +10,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const KEYS_PATH = path.join(__dirname, 'keys.json');
 
-// Buraya kendi çalışan Kick endpoint adresini yaz
-const KICK_API_URL = 'https://SENIN_KICK_WORKER_ADRESIN/?uid=';
+const KICK_API_URL = 'https://kick.xeon-eb0.workers.dev/?uid=';
+const BANDEV_API_URL = 'https://bandev2.xeon-eb0.workers.dev/bandev?uid=';
+const SENDNOTIF_API_URL = 'https://sendnotif.xeon-eb0.workers.dev/';
 
 app.use(express.json());
 app.use(express.static(__dirname));
@@ -60,40 +61,45 @@ function checkApiKey(req, res, next) {
   next();
 }
 
-app.get('/api/bandev/:uid', checkApiKey, async (req, res) => {
+async function forwardGet(targetUrl, res) {
+  const apiRes = await fetch(targetUrl, {
+    method: 'GET',
+    headers: {
+      'Accept': 'application/json, text/plain, */*',
+      'User-Agent': 'Mozilla/5.0'
+    }
+  });
+
+  const rawText = await apiRes.text();
+  let parsedData;
   try {
-    const uid = encodeURIComponent(String(req.params.uid || '').trim());
-    const targetUrl = `https://bandev2.xeon-eb0.workers.dev/bandev?uid=${uid}`;
+    parsedData = JSON.parse(rawText);
+  } catch {
+    parsedData = rawText;
+  }
 
-    const apiRes = await fetch(targetUrl, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0'
-      }
-    });
-
-    const rawText = await apiRes.text();
-    let parsedData;
-    try {
-      parsedData = JSON.parse(rawText);
-    } catch {
-      parsedData = rawText;
-    }
-
-    if (!apiRes.ok) {
-      return res.status(apiRes.status).json({
-        ok: false,
-        status: apiRes.status,
-        data: parsedData
-      });
-    }
-
-    return res.json({
-      ok: true,
+  if (!apiRes.ok) {
+    return res.status(apiRes.status).json({
+      ok: false,
       status: apiRes.status,
       data: parsedData
     });
+  }
+
+  return res.json({
+    ok: true,
+    status: apiRes.status,
+    data: parsedData
+  });
+}
+
+app.get('/api/kick/:uid', checkApiKey, async (req, res) => {
+  try {
+    const uid = encodeURIComponent(String(req.params.uid || '').trim());
+    if (!uid) {
+      return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
+    }
+    return await forwardGet(`${KICK_API_URL}${uid}`, res);
   } catch (err) {
     return res.status(500).json({
       ok: false,
@@ -102,51 +108,13 @@ app.get('/api/bandev/:uid', checkApiKey, async (req, res) => {
   }
 });
 
-app.get('/api/kick/:uid', checkApiKey, async (req, res) => {
+app.get('/api/bandev/:uid', checkApiKey, async (req, res) => {
   try {
     const uid = encodeURIComponent(String(req.params.uid || '').trim());
     if (!uid) {
       return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     }
-
-    if (KICK_API_URL.includes('SENIN_KICK_WORKER_ADRESIN')) {
-      return res.status(500).json({
-        ok: false,
-        message: 'server.js içinde KICK_API_URL tanımlanmamış.'
-      });
-    }
-
-    const targetUrl = `${KICK_API_URL}${uid}`;
-
-    const apiRes = await fetch(targetUrl, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0'
-      }
-    });
-
-    const rawText = await apiRes.text();
-    let parsedData;
-    try {
-      parsedData = JSON.parse(rawText);
-    } catch {
-      parsedData = rawText;
-    }
-
-    if (!apiRes.ok) {
-      return res.status(apiRes.status).json({
-        ok: false,
-        status: apiRes.status,
-        data: parsedData
-      });
-    }
-
-    return res.json({
-      ok: true,
-      status: apiRes.status,
-      data: parsedData
-    });
+    return await forwardGet(`${BANDEV_API_URL}${uid}`, res);
   } catch (err) {
     return res.status(500).json({
       ok: false,
@@ -168,37 +136,7 @@ app.get('/api/sendnotif', checkApiKey, async (req, res) => {
     }
 
     const params = new URLSearchParams({ uid, text });
-    const targetUrl = `https://sendnotif.xeon-eb0.workers.dev/?${params.toString()}`;
-
-    const apiRes = await fetch(targetUrl, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0'
-      }
-    });
-
-    const rawText = await apiRes.text();
-    let parsedData;
-    try {
-      parsedData = JSON.parse(rawText);
-    } catch {
-      parsedData = rawText;
-    }
-
-    if (!apiRes.ok) {
-      return res.status(apiRes.status).json({
-        ok: false,
-        status: apiRes.status,
-        data: parsedData
-      });
-    }
-
-    return res.json({
-      ok: true,
-      status: apiRes.status,
-      data: parsedData
-    });
+    return await forwardGet(`${SENDNOTIF_API_URL}?${params.toString()}`, res);
   } catch (err) {
     return res.status(500).json({
       ok: false,
