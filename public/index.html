@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UID Kontrol Paneli</title>
+    <title>Mini World Aimless Panel</title>
     <style>
         :root {
             --bg-main: #070b14;
@@ -696,9 +696,9 @@
 
         function renderFriendText(text) {
             const fBlock = document.getElementById('friendBlock');
-            const { accountUid, accountName, accountCountry, summaryText, entries } = splitFriendStream(text);
+            const { accountUid, accountCountry, entries } = splitFriendStream(text);
 
-            if (!accountUid && !summaryText && !entries.length) {
+            if (!accountUid && !accountCountry && !entries.length) {
                 lastPlainCopyText = '';
                 setStatus('Arkadaş listesi boş.');
                 return;
@@ -708,9 +708,7 @@
 
             const headerCards = [];
             if (hasValue(accountUid)) headerCards.push(['Hesap UID', accountUid]);
-            if (hasValue(accountName)) headerCards.push(['Hesap Adı', accountName]);
             if (hasValue(accountCountry)) headerCards.push(['Ülke', accountCountry]);
-            if (hasValue(summaryText)) headerCards.push(['Özet', summaryText]);
             headerCards.push(['Listelenen Kişi', String(friends.length)]);
 
             const copyLines = [];
