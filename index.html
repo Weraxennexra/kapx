@@ -36,7 +36,7 @@
         }
 
         .wrapper {
-            max-width: 920px;
+            max-width: 960px;
             margin: 0 auto;
         }
 
@@ -125,7 +125,7 @@
 
         .tabs {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 10px;
             background: var(--bg-card);
             padding: 8px;
@@ -139,9 +139,9 @@
             border: 1px solid transparent;
             background: transparent;
             color: var(--muted);
-            padding: 12px 14px;
+            padding: 12px 12px;
             border-radius: 10px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -201,8 +201,18 @@
             margin-bottom: 12px;
         }
 
-        .uid-input {
-            flex: 1;
+        .msg-row {
+            display: none;
+            margin-bottom: 12px;
+        }
+
+        .msg-row.visible {
+            display: block;
+        }
+
+        .uid-input,
+        .msg-input {
+            width: 100%;
             background: var(--bg-elevated);
             border: 1px solid var(--border);
             color: var(--text);
@@ -213,7 +223,18 @@
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        .uid-input:focus {
+        .uid-input {
+            flex: 1;
+        }
+
+        .msg-input {
+            min-height: 84px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .uid-input:focus,
+        .msg-input:focus {
             border-color: var(--accent);
             box-shadow: 0 0 0 3px var(--accent-glow);
         }
@@ -432,7 +453,7 @@
             z-index: 20;
         }
 
-        @media (max-width: 680px) {
+        @media (max-width: 780px) {
             .tabs {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -477,6 +498,7 @@
             <button class="tab-btn" data-tab="friend" onclick="switchTab('friend')">Arkadaş Listesine Bakma</button>
             <button class="tab-btn" data-tab="kick" onclick="switchTab('kick')">Oyuncuyu Oyundan Atma</button>
             <button class="tab-btn" data-tab="bandev" onclick="switchTab('bandev')">Cihaz Ban</button>
+            <button class="tab-btn" data-tab="sendnotif" onclick="switchTab('sendnotif')">Mesaj Gönder</button>
         </div>
 
         <div class="panel locked" id="mainPanel">
@@ -494,9 +516,18 @@
                     class="uid-input"
                     placeholder="UID girin ve Enter'a basın..."
                     disabled
-                    onkeydown="if (event.key === 'Enter') runQuery()"
+                    onkeydown="if (event.key === 'Enter' && activeTab !== 'sendnotif') runQuery()"
                 >
                 <button id="actionBtn" class="action-btn" disabled onclick="runQuery()">Sorgula</button>
+            </div>
+
+            <div class="msg-row" id="msgRow">
+                <textarea
+                    id="msgInput"
+                    class="msg-input"
+                    placeholder="Gönderilecek mesajı yazın..."
+                    disabled
+                ></textarea>
             </div>
 
             <div class="coming-soon-banner">
@@ -514,6 +545,7 @@
             <div class="section-block" id="facebookBlock"></div>
             <div class="section-block" id="deviceBlock"></div>
             <div class="section-block" id="friendBlock"></div>
+            <div class="section-block" id="notifBlock"></div>
         </div>
     </div>
 
@@ -548,6 +580,13 @@
                 btnText: 'Uygula',
                 accent: '#ef4444',
                 glow: 'rgba(239, 68, 68, 0.25)'
+            },
+            sendnotif: {
+                title: 'Mesaj Gönderme İşlemi',
+                desc: 'Hedef UID için bildirim/mesaj gönderir.',
+                btnText: 'Mesaj Gönder',
+                accent: '#8b5cf6',
+                glow: 'rgba(139, 92, 246, 0.25)'
             }
         };
 
@@ -558,7 +597,7 @@
         let lastPlainCopyText = '';
 
         function hideAllBlocks() {
-            for (const id of ['accountBlock', 'googleBlock', 'facebookBlock', 'deviceBlock', 'friendBlock']) {
+            for (const id of ['accountBlock', 'googleBlock', 'facebookBlock', 'deviceBlock', 'friendBlock', 'notifBlock']) {
                 const el = document.getElementById(id);
                 el.classList.remove('visible');
                 el.innerHTML = '';
@@ -809,6 +848,24 @@
             hideAllBlocks();
             const parsed = parseJsonIfString(rawData);
 
+            if (tabKey === 'sendnotif') {
+                const nBlock = document.getElementById('notifBlock');
+                const entries = [];
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    flattenEntries(parsed).forEach(([k, v]) => entries.push([k, v]));
+                } else if (hasValue(parsed)) {
+                    entries.push(['Yanıt', String(parsed)]);
+                } else {
+                    entries.push(['Durum', 'Gönderildi']);
+                }
+
+                nBlock.innerHTML = `<div class="section-head">Mesaj Gönderme</div>${renderCards(entries)}`;
+                nBlock.classList.add('visible');
+                lastPlainCopyText = entries.map(([k, v]) => `${k}: ${v}`).join('\n');
+                setStatus('');
+                return;
+            }
+
             if (tabKey === 'bandev') {
                 const failed = isBanFailed(rawData, parsed);
                 const resultText = failed ? 'Başarısız' : 'Başarılı';
@@ -970,6 +1027,7 @@
             document.getElementById('tabsBar').classList.toggle('locked', !unlocked);
             document.getElementById('mainPanel').classList.toggle('locked', !unlocked);
             document.getElementById('uidInput').disabled = !unlocked;
+            document.getElementById('msgInput').disabled = !unlocked;
             document.getElementById('actionBtn').disabled = !unlocked;
             document.getElementById('copyBtn').disabled = !unlocked;
         }
@@ -1017,6 +1075,7 @@
             sessionStorage.removeItem('panel_key');
             document.getElementById('keyInput').value = '';
             document.getElementById('uidInput').value = '';
+            document.getElementById('msgInput').value = '';
             hideAllBlocks();
             setPanelLock(false);
             setStatus('UID Yazınız.');
@@ -1044,10 +1103,13 @@
             document.getElementById('modeDesc').textContent = cfg.desc;
             document.getElementById('actionBtn').disabled = false;
             document.getElementById('actionBtn').textContent = cfg.btnText;
+            document.getElementById('msgRow').classList.toggle('visible', tabKey === 'sendnotif');
 
             hideAllBlocks();
             lastPlainCopyText = '';
-            setStatus(`${cfg.title} seçildi. Bir UID girin.`);
+            setStatus(tabKey === 'sendnotif'
+                ? 'UID ve mesaj metnini yazıp gönderin.'
+                : `${cfg.title} seçildi. Bir UID girin.`);
         }
 
         async function runQuery() {
@@ -1057,11 +1119,21 @@
             }
 
             const uidInput = document.getElementById('uidInput');
+            const msgInput = document.getElementById('msgInput');
             const uid = uidInput.value.trim();
+            const textMsg = msgInput.value.trim();
+
             if (!uid) {
                 hideAllBlocks();
                 setStatus('Lütfen geçerli bir UID girin.');
                 uidInput.focus();
+                return;
+            }
+
+            if (activeTab === 'sendnotif' && !textMsg) {
+                hideAllBlocks();
+                setStatus('Lütfen gönderilecek mesajı yazın.');
+                msgInput.focus();
                 return;
             }
 
@@ -1081,7 +1153,11 @@
             setStatus('');
 
             try {
-                const res = await fetch(`/api/${encodeURIComponent(currentRequestTab)}/${encodeURIComponent(uid)}`, {
+                const requestUrl = currentRequestTab === 'sendnotif'
+                    ? `/api/sendnotif?uid=${encodeURIComponent(uid)}&text=${encodeURIComponent(textMsg)}`
+                    : `/api/${encodeURIComponent(currentRequestTab)}/${encodeURIComponent(uid)}`;
+
+                const res = await fetch(requestUrl, {
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json, text/plain, */*',
