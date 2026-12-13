@@ -10,6 +10,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const KEYS_PATH = path.join(__dirname, 'keys.json');
 
+// Çalışan endpoint adreslerini buraya yaz
+const BASEINFO_API_URL = 'https://SENIN_BASEINFO_WORKER_ADRESIN/?uid=';
+const FRIEND_API_URL = 'https://SENIN_FRIEND_WORKER_ADRESIN/?uid=';
 const KICK_API_URL = 'https://kick.xeon-eb0.workers.dev/?uid=';
 const BANDEV_API_URL = 'https://bandev2.xeon-eb0.workers.dev/bandev?uid=';
 const SENDNOTIF_API_URL = 'https://sendnotif.xeon-eb0.workers.dev/';
@@ -93,6 +96,36 @@ async function forwardGet(targetUrl, res) {
   });
 }
 
+app.get('/api/baseinfo/:uid', checkApiKey, async (req, res) => {
+  try {
+    const uid = encodeURIComponent(String(req.params.uid || '').trim());
+    if (!uid) {
+      return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
+    }
+    if (BASEINFO_API_URL.includes('SENIN_BASEINFO_WORKER_ADRESIN')) {
+      return res.status(500).json({ ok: false, message: 'BASEINFO_API_URL tanımlanmamış.' });
+    }
+    return await forwardGet(`${BASEINFO_API_URL}${uid}`, res);
+  } catch (err) {
+    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
+  }
+});
+
+app.get('/api/friend/:uid', checkApiKey, async (req, res) => {
+  try {
+    const uid = encodeURIComponent(String(req.params.uid || '').trim());
+    if (!uid) {
+      return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
+    }
+    if (FRIEND_API_URL.includes('SENIN_FRIEND_WORKER_ADRESIN')) {
+      return res.status(500).json({ ok: false, message: 'FRIEND_API_URL tanımlanmamış.' });
+    }
+    return await forwardGet(`${FRIEND_API_URL}${uid}`, res);
+  } catch (err) {
+    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
+  }
+});
+
 app.get('/api/kick/:uid', checkApiKey, async (req, res) => {
   try {
     const uid = encodeURIComponent(String(req.params.uid || '').trim());
@@ -101,10 +134,7 @@ app.get('/api/kick/:uid', checkApiKey, async (req, res) => {
     }
     return await forwardGet(`${KICK_API_URL}${uid}`, res);
   } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      message: err?.message || 'Sunucu hatası'
-    });
+    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
   }
 });
 
@@ -116,10 +146,7 @@ app.get('/api/bandev/:uid', checkApiKey, async (req, res) => {
     }
     return await forwardGet(`${BANDEV_API_URL}${uid}`, res);
   } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      message: err?.message || 'Sunucu hatası'
-    });
+    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
   }
 });
 
@@ -138,10 +165,7 @@ app.get('/api/sendnotif', checkApiKey, async (req, res) => {
     const params = new URLSearchParams({ uid, text });
     return await forwardGet(`${SENDNOTIF_API_URL}?${params.toString()}`, res);
   } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      message: err?.message || 'Sunucu hatası'
-    });
+    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
   }
 });
 
