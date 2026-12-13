@@ -316,6 +316,23 @@
             word-break: break-word;
         }
 
+        .friend-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .friend-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            color: var(--text);
+            word-break: break-word;
+        }
+
         .result-box {
             background: var(--bg-elevated);
             border: 1px solid var(--border);
@@ -440,7 +457,7 @@
         </div>
 
         <div class="tabs locked" id="tabsBar" role="tablist">
-            <button class="tab-btn active" data-tab="baseinfo" onclick="switchTab('baseinfo')">UID Lookup</button>
+            <button class="tab-btn active" data-tab="uidlookup" onclick="switchTab('uidlookup')">UID Lookup</button>
             <button class="tab-btn" data-tab="friend" onclick="switchTab('friend')">Arkadaş Listesine Bakma</button>
             <button class="tab-btn" data-tab="kick" onclick="switchTab('kick')">Oyuncuyu Oyundan Atma</button>
             <button class="tab-btn" data-tab="bandev" onclick="switchTab('bandev')">Cihaz Ban</button>
@@ -606,13 +623,70 @@
             }</div>`;
         }
 
-        function renderExtractedSections(rawData) {
+        function renderFriendText(text) {
+            const clean = String(text || '').trim();
+            const outEl = document.getElementById('outputPre');
+
+            if (!clean) {
+                lastPlainCopyText = '';
+                outEl.innerHTML = `<div class="status-note">Arkadaş listesi boş.</div>`;
+                return;
+            }
+
+            const accountMatch = clean.match(/ACCOUNT\s*:\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*([^\s]+)/i);
+            const summaryMatch = clean.match(/(total\s+\d+(?:\s*\|\s*mutual\s+\d+)?(?:\s*\|\s*following\s+\d+)?)\s*-*\s*$/i);
+
+            const summaryText = summaryMatch ? summaryMatch[1].trim() : '';
+            const withoutSummary = summaryMatch ? clean.slice(0, summaryMatch.index).trim() : clean;
+
+            const parts = withoutSummary
+                .split(/\s+-\s+/)
+                .map(s => s.replace(/^-+|-+$/g, '').trim())
+                .filter(Boolean);
+
+            const friends = parts.filter((item, idx) => {
+                if (idx === 0 && /^ACCOUNT\s*:/i.test(item)) return false;
+                if (/^total\s+\d+/i.test(item)) return false;
+                return true;
+            });
+
+            const headerCards = [];
+            if (accountMatch) {
+                headerCards.push(['Hesap UID', accountMatch[1].trim()]);
+                headerCards.push(['Hesap Adı', accountMatch[2].trim()]);
+                headerCards.push(['Ülke', accountMatch[3].trim()]);
+            }
+            if (summaryText) {
+                headerCards.push(['Özet', summaryText]);
+            }
+            headerCards.push(['Listelenen Kişi', String(friends.length)]);
+
+            const copyLines = [];
+            headerCards.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
+            friends.forEach((f, i) => copyLines.push(`${i + 1}. ${f}`));
+            lastPlainCopyText = copyLines.join('\n');
+
+            const friendsHtml = friends.length
+                ? `<div class="friend-list">${
+                    friends.map((f, idx) => `<div class="friend-item">${idx + 1}. ${escapeHtml(f)}</div>`).join('')
+                }</div>`
+                : `<div class="status-note" style="margin-top:10px;">Kayıtlı arkadaş satırı bulunamadı.</div>`;
+
+            outEl.innerHTML = `${renderCards(headerCards)}${friendsHtml}`;
+        }
+
+        function renderExtractedSections(rawData, tabKey) {
             hideAllBlocks();
             const parsed = parseJsonIfString(rawData);
 
+            if (tabKey === 'friend' && typeof parsed === 'string') {
+                renderFriendText(parsed);
+                return;
+            }
+
             if (!parsed || typeof parsed !== 'object') {
                 const text = parsed === undefined || parsed === null || String(parsed).trim() === ''
-                    ? 'Yanıt boş.'
+                    ? 'Ayıklanacak veri bulunamadı.'
                     : String(parsed);
                 lastPlainCopyText = text;
                 document.getElementById('outputPre').innerHTML = `<div class="status-note">${escapeHtml(text)}</div>`;
@@ -669,35 +743,24 @@
                 dEntries.forEach(([k, v]) => copyLines.push(`CihazModeli.${k}: ${v}`));
             }
 
-            const otherEntries = [];
+            const selectedEntries = [];
             if (countryVal !== undefined && countryVal !== null && String(countryVal).trim() !== '') {
-                otherEntries.push(['Ülke', String(countryVal)]);
+                selectedEntries.push(['Ülke', String(countryVal)]);
             }
             if (unameVal !== undefined && unameVal !== null && String(unameVal).trim() !== '') {
-                otherEntries.push(['uname', String(unameVal)]);
+                selectedEntries.push(['uname', String(unameVal)]);
             }
 
-            const excludedTopKeys = new Set(['google', 'facebook', 'CihazModeli', 'Ülke', 'uname']);
-            for (const [k, v] of Object.entries(parsed)) {
-                if (excludedTopKeys.has(k)) continue;
-                if (v === undefined || v === null || v === '') continue;
-                if (typeof v === 'object') {
-                    flattenEntries(v, k, otherEntries);
-                } else {
-                    otherEntries.push([k, String(v)]);
-                }
-            }
-
-            otherEntries.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
+            selectedEntries.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
             lastPlainCopyText = copyLines.join('\n');
 
             const outEl = document.getElementById('outputPre');
-            if (otherEntries.length) {
-                outEl.innerHTML = renderCards(otherEntries);
+            if (selectedEntries.length) {
+                outEl.innerHTML = renderCards(selectedEntries);
             } else if (copyLines.length) {
-                outEl.innerHTML = `<div class="status-note">Veriler yukarıdaki alanlara ayıklandı.</div>`;
+                outEl.innerHTML = `<div class="status-note">Seçili alanlar yukarıdaki kutulara ayıklandı.</div>`;
             } else {
-                outEl.innerHTML = `<div class="status-note">Gösterilecek veri bulunamadı.</div>`;
+                outEl.innerHTML = `<div class="status-note">Seçili alanlardan (CihazModeli, google, uname, Ülke, facebook) veri gelmedi.</div>`;
             }
         }
 
@@ -871,7 +934,7 @@
                 timeMeta.textContent = `Süre: ${elapsed}`;
 
                 const displayData = payload.data !== undefined ? payload.data : payload;
-                renderExtractedSections(displayData);
+                renderExtractedSections(displayData, currentRequestTab);
             } catch (err) {
                 if (err.name === 'AbortError') return;
                 if (activeTab !== currentRequestTab) return;
