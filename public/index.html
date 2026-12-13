@@ -332,44 +332,13 @@
 
         .result-bar {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-end;
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
             padding: 12px 16px;
             background: rgba(255, 255, 255, 0.02);
             border-bottom: 1px solid var(--border);
-        }
-
-        .meta-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 12px;
-            color: var(--muted);
-        }
-
-        .badge {
-            padding: 4px 9px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 11px;
-            letter-spacing: 0.02em;
-        }
-
-        .badge-idle {
-            background: rgba(148, 163, 184, 0.14);
-            color: #cbd5e1;
-        }
-
-        .badge-ok {
-            background: rgba(16, 185, 129, 0.16);
-            color: #34d399;
-        }
-
-        .badge-err {
-            background: rgba(239, 68, 68, 0.16);
-            color: #f87171;
         }
 
         .copy-btn {
@@ -457,7 +426,7 @@
             <div class="mode-banner">
                 <div>
                     <h2 class="mode-title" id="modeTitle">UID Sorgulama</h2>
-                    <p class="mode-desc" id="modeDesc">Hedef Oyuncunun Bilgilerini Gösterir.</p>
+                    <p class="mode-desc" id="modeDesc">By Eşkıya.</p>
                 </div>
             </div>
 
@@ -473,16 +442,13 @@
                 <button id="actionBtn" class="action-btn" disabled onclick="runQuery()">Sorgula</button>
             </div>
 
+            <div class="section-block" id="accountBlock"></div>
             <div class="section-block" id="googleBlock"></div>
             <div class="section-block" id="facebookBlock"></div>
             <div class="section-block" id="deviceBlock"></div>
 
             <div class="result-box">
                 <div class="result-bar">
-                    <div class="meta-group">
-                        <span id="statusBadge" class="badge badge-idle">BEKLENİYOR</span>
-                        <span id="timeMeta">Süre: —</span>
-                    </div>
                     <button class="copy-btn" id="copyBtn" disabled onclick="copyResult()">Çıktıyı Kopyala</button>
                 </div>
                 <div class="parsed-body" id="outputPre"><span class="status-note">Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.</span></div>
@@ -529,7 +495,7 @@
         let lastPlainCopyText = '';
 
         function hideAllBlocks() {
-            for (const id of ['googleBlock', 'facebookBlock', 'deviceBlock']) {
+            for (const id of ['accountBlock', 'googleBlock', 'facebookBlock', 'deviceBlock']) {
                 const el = document.getElementById(id);
                 el.classList.remove('visible');
                 el.innerHTML = '';
@@ -682,6 +648,24 @@
 
             const copyLines = [];
 
+            const countryVal = findFieldDeep(parsed, 'Ülke') ?? findFieldDeep(parsed, 'country');
+            const unameVal = findFieldDeep(parsed, 'uname');
+
+            const accountEntries = [];
+            if (hasValue(countryVal)) {
+                accountEntries.push(['Ülke', String(countryVal)]);
+            }
+            if (hasValue(unameVal)) {
+                accountEntries.push(['uname', String(unameVal)]);
+            }
+
+            if (accountEntries.length) {
+                const aBlock = document.getElementById('accountBlock');
+                aBlock.innerHTML = `<div class="section-head">Hesap</div>${renderCards(accountEntries)}`;
+                aBlock.classList.add('visible');
+                accountEntries.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
+            }
+
             const googleRaw = findFieldDeep(parsed, 'google');
             const googleObj = parseJsonIfString(googleRaw);
             if (googleObj && typeof googleObj === 'object') {
@@ -752,24 +736,10 @@
                 dEntries.forEach(([k, v]) => copyLines.push(`Device.${k}: ${v}`));
             }
 
-            const countryVal = findFieldDeep(parsed, 'Ülke') ?? findFieldDeep(parsed, 'country');
-            const unameVal = findFieldDeep(parsed, 'uname');
-
-            const selectedEntries = [];
-            if (hasValue(countryVal)) {
-                selectedEntries.push(['Ülke', String(countryVal)]);
-            }
-            if (hasValue(unameVal)) {
-                selectedEntries.push(['uname', String(unameVal)]);
-            }
-
-            selectedEntries.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
             lastPlainCopyText = copyLines.join('\n');
 
             const outEl = document.getElementById('outputPre');
-            if (selectedEntries.length) {
-                outEl.innerHTML = renderCards(selectedEntries);
-            } else if (copyLines.length) {
+            if (copyLines.length) {
                 outEl.innerHTML = `<div class="status-note">Seçili alanlar yukarıdaki kutulara ayıklandı.</div>`;
             } else {
                 outEl.innerHTML = `<div class="status-note">Seçili alanlardan (DeviceModel, DeviceID, google, uname, Ülke, facebook) veri gelmedi.</div>`;
@@ -862,10 +832,6 @@
 
         function resetResultBox(message) {
             lastPlainCopyText = '';
-            const badge = document.getElementById('statusBadge');
-            badge.className = 'badge badge-idle';
-            badge.textContent = 'BEKLENİYOR';
-            document.getElementById('timeMeta').textContent = 'Süre: —';
             document.getElementById('outputPre').innerHTML = `<span class="status-note">${escapeHtml(message)}</span>`;
         }
 
@@ -892,20 +858,13 @@
 
             const currentRequestTab = activeTab;
             const btn = document.getElementById('actionBtn');
-            const badge = document.getElementById('statusBadge');
-            const timeMeta = document.getElementById('timeMeta');
             const outputPre = document.getElementById('outputPre');
 
             hideAllBlocks();
             lastPlainCopyText = '';
             btn.disabled = true;
             btn.textContent = 'İstek Atılıyor...';
-            badge.className = 'badge badge-idle';
-            badge.textContent = 'YÜKLENİYOR';
-            timeMeta.textContent = 'Süre: ...';
             outputPre.innerHTML = `<span class="status-note">[${escapeHtml(currentRequestTab)}] için UID=${escapeHtml(uid)} gönderiliyor...</span>`;
-
-            const clientStart = performance.now();
 
             try {
                 const res = await fetch(`/api/${encodeURIComponent(currentRequestTab)}/${encodeURIComponent(uid)}`, {
@@ -933,17 +892,6 @@
 
                 if (controller.signal.aborted || activeTab !== currentRequestTab) return;
 
-                const elapsed = payload.elapsedMs !== undefined && payload.elapsedMs !== null
-                    ? `${payload.elapsedMs} ms`
-                    : `${Math.round(performance.now() - clientStart)} ms`;
-
-                const isOk = Boolean(payload.ok);
-                const statusCode = payload.status ?? res.status;
-
-                badge.className = `badge ${isOk ? 'badge-ok' : 'badge-err'}`;
-                badge.textContent = `HTTP ${statusCode}`;
-                timeMeta.textContent = `Süre: ${elapsed}`;
-
                 const displayData = payload.data !== undefined ? payload.data : payload;
                 renderExtractedSections(displayData, currentRequestTab);
             } catch (err) {
@@ -952,10 +900,6 @@
 
                 hideAllBlocks();
                 lastPlainCopyText = `Hata: ${err.message}`;
-                const elapsed = `${Math.round(performance.now() - clientStart)} ms`;
-                badge.className = 'badge badge-err';
-                badge.textContent = 'HATA';
-                timeMeta.textContent = `Süre: ${elapsed}`;
                 outputPre.innerHTML = `<div class="status-note">İstek sırasında hata oluştu: ${escapeHtml(err.message)}</div>`;
             } finally {
                 if (activeController === controller) {
