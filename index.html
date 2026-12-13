@@ -788,9 +788,39 @@
             setStatus('');
         }
 
+        function isBanFailed(rawData, parsed) {
+            if (parsed && typeof parsed === 'object') {
+                if (parsed.ok === false || parsed.success === false || parsed.error) {
+                    return true;
+                }
+                const combined = JSON.stringify(parsed).toLowerCase();
+                if (/(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/.test(combined)) {
+                    return true;
+                }
+                return false;
+            }
+
+            const text = String(rawData ?? parsed ?? '').trim().toLowerCase();
+            if (!text) return true;
+            return /(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/.test(text);
+        }
+
         function renderExtractedSections(rawData, tabKey) {
             hideAllBlocks();
             const parsed = parseJsonIfString(rawData);
+
+            if (tabKey === 'bandev') {
+                const failed = isBanFailed(rawData, parsed);
+                const resultText = failed ? 'Başarısız' : 'Başarılı';
+
+                const bBlock = document.getElementById('deviceBlock');
+                bBlock.innerHTML = `<div class="section-head">Cihaz Ban</div>${renderCards([['Durum', resultText]])}`;
+                bBlock.classList.add('visible');
+
+                lastPlainCopyText = `Cihaz Ban: ${resultText}`;
+                setStatus('');
+                return;
+            }
 
             if (tabKey === 'friend' && typeof parsed === 'string') {
                 renderFriendText(parsed);
@@ -1076,7 +1106,10 @@
 
                 if (controller.signal.aborted || activeTab !== currentRequestTab) return;
 
-                const displayData = payload.data !== undefined ? payload.data : payload;
+                const rawInner = payload.data !== undefined ? payload.data : payload;
+                const displayData = (!res.ok && currentRequestTab === 'bandev')
+                    ? { ok: false, data: rawInner }
+                    : rawInner;
                 renderExtractedSections(displayData, currentRequestTab);
             } catch (err) {
                 if (err.name === 'AbortError') return;
