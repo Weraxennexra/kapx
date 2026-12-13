@@ -474,7 +474,7 @@
         const TAB_CONFIG = {
             baseinfo: {
                 title: 'UID Sorgulama',
-                desc: 'By Eşkıya.',
+                desc: 'Hedef Oyuncunun Bilgileri.',
                 btnText: 'Sorgula',
                 accent: '#3b82f6',
                 glow: 'rgba(59, 130, 246, 0.25)'
@@ -596,78 +596,115 @@
             }</div>`;
         }
 
+        function splitFriendStream(rawText) {
+            const cleaned = String(rawText || '')
+                .replace(/\r?\n+/g, ' ')
+                .replace(/^-+\s*|\s*-+$/g, '')
+                .trim();
+
+            if (!cleaned) {
+                return { accountUid: '', accountName: '', accountCountry: '', summaryText: '', entries: [] };
+            }
+
+            const summaryMatch = cleaned.match(/(total\s+\d+(?:\s*\|\s*mutual\s+\d+)?(?:\s*\|\s*following\s+\d+)?)\s*-*\s*$/i);
+            const summaryText = summaryMatch ? summaryMatch[1].trim() : '';
+            const body = summaryMatch ? cleaned.slice(0, summaryMatch.index).trim() : cleaned;
+
+            let accountUid = '';
+            let accountName = '';
+            let accountCountry = '';
+            let restBody = body;
+
+            const accountMatch = body.match(/^ACCOUNT\s*:\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*(.+?)(?=\s+-+\s+|\s+\d{6,}\s+|$)/i);
+            if (accountMatch) {
+                accountUid = accountMatch[1].trim();
+                accountName = accountMatch[2].trim();
+                const tail = accountMatch[3].trim();
+                const countryMatch = tail.match(/\b([A-Z]{2})\b/);
+                if (countryMatch) {
+                    accountCountry = countryMatch[1];
+                }
+                restBody = body.slice(accountMatch[0].length).trim();
+            }
+
+            const dashChunks = restBody
+                .split(/\s+-\s+/)
+                .map(s => s.replace(/^-+|-+$/g, '').trim())
+                .filter(Boolean);
+
+            const entries = [];
+            for (const chunk of dashChunks) {
+                if (/^total\s+\d+/i.test(chunk)) continue;
+
+                const uidStarts = [...chunk.matchAll(/(?:^|\s+)(\d{6,12})(?=\s+)/g)];
+                if (uidStarts.length <= 1) {
+                    entries.push(chunk.trim());
+                } else {
+                    for (let i = 0; i < uidStarts.length; i++) {
+                        const startIdx = uidStarts[i].index + uidStarts[i][0].length - uidStarts[i][1].length;
+                        const endIdx = i + 1 < uidStarts.length
+                            ? uidStarts[i + 1].index
+                            : chunk.length;
+                        const piece = chunk.slice(startIdx, endIdx).trim();
+                        if (piece) entries.push(piece);
+                    }
+                }
+            }
+
+            return { accountUid, accountName, accountCountry, summaryText, entries };
+        }
+
         function parseSingleFriendEntry(rawEntry) {
             const text = String(rawEntry || '').trim();
-            const uidMatch = text.match(/^(\d{6,})\s+(.+)$/);
+            const uidMatch = text.match(/^(\d{6,12})\s+(.+)$/);
             const uid = uidMatch ? uidMatch[1] : '';
             let rest = uidMatch ? uidMatch[2].trim() : text;
 
-            const knownStatuses = ['friend, following', 'friend online', 'friend', 'following', 'bit64', 'bit32', 'online', 'offline'];
+            const statusPatterns = [
+                'friend,\\s*following',
+                'friend\\s+online',
+                'friend',
+                'following',
+                'bit64',
+                'bit32',
+                'online',
+                'offline'
+            ];
             let statusPart = '';
             let countryPart = '';
 
-            const statusRegex = new RegExp(`\\b(${knownStatuses.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\s*$`, 'i');
+            const statusRegex = new RegExp(`(?:\\s+|\\b)(${statusPatterns.join('|')})\\s*$`, 'i');
             const stMatch = rest.match(statusRegex);
             if (stMatch) {
-                statusPart = stMatch[1].trim();
+                statusPart = stMatch[1].replace(/\s+/g, ' ').trim();
                 rest = rest.slice(0, stMatch.index).trim();
             }
 
-            const countryMatch = rest.match(/\b([A-Z]{2})\s*$/);
+            const countryMatch = rest.match(/(?:\s+|\b)([A-Z]{2})\s*$/);
             if (countryMatch) {
                 countryPart = countryMatch[1].trim();
                 rest = rest.slice(0, countryMatch.index).trim();
             }
 
+            rest = rest.replace(/[\s|]+$/g, '').trim();
+
             const name = rest || 'Bilinmiyor';
             const meta = [countryPart, statusPart].filter(Boolean).join(' • ');
 
-            return { uid, name, meta, raw: text };
+            return { uid, name, meta };
         }
 
         function renderFriendText(text) {
-            const clean = String(text || '').trim();
             const fBlock = document.getElementById('friendBlock');
+            const { accountUid, accountName, accountCountry, summaryText, entries } = splitFriendStream(text);
 
-            if (!clean) {
+            if (!accountUid && !summaryText && !entries.length) {
                 lastPlainCopyText = '';
                 setStatus('Arkadaş listesi boş.');
                 return;
             }
 
-            const summaryMatch = clean.match(/(total\s+\d+(?:\s*\|\s*mutual\s+\d+)?(?:\s*\|\s*following\s+\d+)?)\s*-*\s*$/i);
-            const summaryText = summaryMatch ? summaryMatch[1].trim() : '';
-            const withoutSummary = summaryMatch ? clean.slice(0, summaryMatch.index).trim() : clean;
-
-            const rawSegments = withoutSummary
-                .split(/\s+-\s+/)
-                .map(s => s.replace(/^-+|-+$/g, '').trim())
-                .filter(Boolean);
-
-            let accountUid = '';
-            let accountName = '';
-            let accountCountry = '';
-
-            if (rawSegments.length && /^ACCOUNT\s*:/i.test(rawSegments[0])) {
-                const headerBody = rawSegments[0].replace(/^ACCOUNT\s*:\s*/i, '');
-                const pipeParts = headerBody.split('|').map(p => p.trim()).filter(Boolean);
-                accountUid = pipeParts[0] || '';
-                accountName = pipeParts[1] || '';
-
-                const tailStr = pipeParts.slice(2).join(' ');
-                const tailCountry = tailStr.match(/\b([A-Z]{2})\b/);
-                if (tailCountry) {
-                    accountCountry = tailCountry[1];
-                }
-            }
-
-            const friends = rawSegments
-                .filter((item, idx) => {
-                    if (idx === 0 && /^ACCOUNT\s*:/i.test(item)) return false;
-                    if (/^total\s+\d+/i.test(item)) return false;
-                    return true;
-                })
-                .map(parseSingleFriendEntry);
+            const friends = entries.map(parseSingleFriendEntry);
 
             const headerCards = [];
             if (hasValue(accountUid)) headerCards.push(['Hesap UID', accountUid]);
@@ -883,7 +920,7 @@
             document.getElementById('uidInput').value = '';
             hideAllBlocks();
             setPanelLock(false);
-            setStatus('Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.');
+            setStatus('UID Yazınız.');
         }
 
         function switchTab(tabKey) {
