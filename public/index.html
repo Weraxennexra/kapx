@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mini World Aimless Panel</title>
+    <title>UID Kontrol Paneli</title>
     <style>
         :root {
             --bg-main: #070b14;
@@ -977,7 +977,7 @@
             lastPlainCopyText = '';
             btn.disabled = true;
             btn.textContent = 'İstek Atılıyor...';
-            setStatus(`[${currentRequestTab}] için UID=${uid} gönderiliyor...`);
+            setStatus('');
 
             try {
                 const res = await fetch(`/api/${encodeURIComponent(currentRequestTab)}/${encodeURIComponent(uid)}`, {
