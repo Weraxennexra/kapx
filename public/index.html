@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mini World Panel</title>
+    <title>UID Kontrol Paneli</title>
     <style>
         :root {
             --bg-main: #070b14;
@@ -198,7 +198,7 @@
         .search-row {
             display: flex;
             gap: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .uid-input {
@@ -239,6 +239,32 @@
         .action-btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
+        }
+
+        .coming-soon-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.16), rgba(16, 185, 129, 0.14));
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            color: #f8fafc;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .coming-soon-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+            flex-shrink: 0;
         }
 
         .toolbar-row {
@@ -412,7 +438,7 @@
             <div class="brand">
                 <div class="brand-dot" id="brandDot"></div>
                 <div>
-                    <h1>Mini World  Panel</h1>
+                    <h1>Mini World Aimless Panel</h1>
                     <p>VPNLE GİRİŞ YAPINIZ YOKSA APİLER HATA VEREBİLİR !</p>
                 </div>
             </div>
@@ -455,6 +481,11 @@
                     onkeydown="if (event.key === 'Enter') runQuery()"
                 >
                 <button id="actionBtn" class="action-btn" disabled onclick="runQuery()">Sorgula</button>
+            </div>
+
+            <div class="coming-soon-banner">
+                <span class="coming-soon-dot"></span>
+                <span>Yakında İstediğiniz Kişiyi Arkadaş Ekleme Aracıda Gelicektir</span>
             </div>
 
             <div class="toolbar-row">
@@ -782,7 +813,7 @@
                 const gEntries = [];
                 const order = ['name', 'e-posta', 'email', 'id', 'given_name', 'soyadı', 'last_name', 'email_verified', 'platform', 'locale'];
                 const googleLabels = {
-                    name: 'Ad Soyad',
+                    name: 'Ad',
                     email: 'E-posta',
                     'e-posta': 'E-posta',
                     id: 'Google ID',
@@ -824,7 +855,7 @@
                 const hiddenFbKeys = new Set(['src', 'platform']);
                 const facebookLabels = {
                     id: 'Facebook ID',
-                    nickname: 'Takma Ad',
+                    nickname: 'Ad Soyad',
                     name: 'Ad Soyad'
                 };
                 const filteredFb = Array.isArray(facebookObj)
