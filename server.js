@@ -1,117 +1,80 @@
-const express = require('express');
-const fs = require('fs');
-const path = require('path');
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3000;
-const KEYS_FILE = path.join(__dirname, 'keys.json');
+const PORT = process.env.PORT || 3000;
+
+const PANEL_KEY = process.env.PANEL_KEY || 'aimless-key';
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
-
-const APIS = {
-    baseinfo: (uid) => `https://baseinfo.freesrv.com/?uid=${uid}`,
-    friend: (uid) => `https://friendapi.xeon-eb0.workers.dev/?uid=${uid}`,
-    kick: (uid) => `https://kick.xeon-eb0.workers.dev/?uid=${uid}`,
-    bandev: (uid) => `https://bandev2.xeon-eb0.workers.dev/bandev?uid=${uid}`
-};
-
-function loadValidKeys() {
-    try {
-        if (!fs.existsSync(KEYS_FILE)) return [];
-        const raw = fs.readFileSync(KEYS_FILE, 'utf8');
-        const list = JSON.parse(raw);
-        if (!Array.isArray(list)) return [];
-        return list
-            .filter(item => item && item.active !== false && typeof item.key === 'string' && item.key.trim() !== '')
-            .map(item => ({
-                key: item.key.trim(),
-                label: item.label || 'Key'
-            }));
-    } catch {
-        return [];
-    }
-}
-
-function checkKey(inputKey) {
-    if (!inputKey || typeof inputKey !== 'string') return null;
-    const clean = inputKey.trim();
-    const validKeys = loadValidKeys();
-    return validKeys.find(k => k.key === clean) || null;
-}
+app.use(express.static(__dirname));
 
 app.post('/api/auth/verify', (req, res) => {
-    const { key } = req.body || {};
-    const found = checkKey(key);
-    if (!found) {
-        return res.status(401).json({ ok: false, message: 'Geçersiz veya pasif key.' });
-    }
-    return res.json({ ok: true, label: found.label });
+  const { key } = req.body || {};
+  if (!key || String(key).trim() !== PANEL_KEY) {
+    return res.status(401).json({ ok: false, message: 'Geçersiz key.' });
+  }
+  return res.json({ ok: true });
 });
 
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+function checkApiKey(req, res, next) {
+  const apiKey = req.header('x-api-key');
+  if (!apiKey || apiKey.trim() !== PANEL_KEY) {
+    return res.status(401).json({ ok: false, message: 'Yetkisiz erişim.' });
+  }
+  next();
+}
 
-app.get('/api/:tip/:uid', async (req, res) => {
-    const apiKey = req.header('x-api-key') || '';
-    const foundKey = checkKey(apiKey);
+app.get('/api/bandev/:uid', checkApiKey, async (req, res) => {
+  try {
+    const uid = encodeURIComponent(String(req.params.uid || '').trim());
+    const targetUrl = `https://bandev2.xeon-eb0.workers.dev/bandev?uid=${uid}`;
 
-    if (!foundKey) {
-        return res.status(401).json({
-            ok: false,
-            status: 401,
-            data: { hata: 'Yetkisiz erişim: Geçerli bir key gerekli.' }
-        });
-    }
+    const apiRes = await fetch(targetUrl, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json, text/plain, */*',
+        'User-Agent': 'Mozilla/5.0'
+      }
+    });
 
-    const { tip, uid } = req.params;
-    const urlBuilder = APIS[tip];
-
-    if (!urlBuilder) {
-        return res.status(404).json({ ok: false, status: 404, data: { hata: 'Geçersiz API tipi' } });
-    }
-
-    const cleanUid = encodeURIComponent(uid.trim());
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-    const startTime = Date.now();
-
+    const rawText = await apiRes.text();
+    let parsedData;
     try {
-        const response = await fetch(urlBuilder(cleanUid), { signal: controller.signal });
-        clearTimeout(timeout);
-
-        const elapsedMs = Date.now() - startTime;
-        const text = await response.text();
-
-        try {
-            return res.json({
-                ok: response.ok,
-                status: response.status,
-                elapsedMs,
-                data: JSON.parse(text)
-            });
-        } catch {
-            return res.json({
-                ok: response.ok,
-                status: response.status,
-                elapsedMs,
-                data: text
-            });
-        }
-    } catch (err) {
-        clearTimeout(timeout);
-        return res.status(500).json({
-            ok: false,
-            status: 500,
-            elapsedMs: Date.now() - startTime,
-            data: {
-                hata: err.name === 'AbortError' ? 'İstek zaman aşımına uğradı (10s)' : err.message
-            }
-        });
+      parsedData = JSON.parse(rawText);
+    } catch {
+      parsedData = rawText;
     }
+
+    if (!apiRes.ok) {
+      return res.status(apiRes.status).json({
+        ok: false,
+        status: apiRes.status,
+        data: parsedData
+      });
+    }
+
+    return res.json({
+      ok: true,
+      status: apiRes.status,
+      data: parsedData
+    });
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      message: err?.message || 'Sunucu hatası'
+    });
+  }
+});
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.listen(PORT, () => {
-    console.log(`Sunucu çalışıyor: http://localhost:${PORT}`);
+  console.log(`Panel çalışıyor: http://localhost:${PORT}`);
 });
