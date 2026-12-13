@@ -1,3 +1,4 @@
+import fs from 'fs';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -7,15 +8,43 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-const PANEL_KEY = process.env.PANEL_KEY || 'aimless-key';
+const KEYS_PATH = path.join(__dirname, 'keys.json');
 
 app.use(express.json());
 app.use(express.static(__dirname));
 
+function getValidKeys() {
+  try {
+    if (!fs.existsSync(KEYS_PATH)) return [];
+    const raw = fs.readFileSync(KEYS_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+
+    if (Array.isArray(parsed)) {
+      return parsed.map(k => String(k).trim()).filter(Boolean);
+    }
+    if (parsed && Array.isArray(parsed.keys)) {
+      return parsed.keys.map(k => String(k).trim()).filter(Boolean);
+    }
+    if (parsed && typeof parsed === 'object') {
+      return Object.entries(parsed)
+        .filter(([, v]) => Boolean(v))
+        .map(([k]) => String(k).trim());
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+function isKeyValid(key) {
+  const cleanKey = String(key || '').trim();
+  if (!cleanKey) return false;
+  return getValidKeys().includes(cleanKey);
+}
+
 app.post('/api/auth/verify', (req, res) => {
   const { key } = req.body || {};
-  if (!key || String(key).trim() !== PANEL_KEY) {
+  if (!isKeyValid(key)) {
     return res.status(401).json({ ok: false, message: 'Geçersiz key.' });
   }
   return res.json({ ok: true });
@@ -23,7 +52,7 @@ app.post('/api/auth/verify', (req, res) => {
 
 function checkApiKey(req, res, next) {
   const apiKey = req.header('x-api-key');
-  if (!apiKey || apiKey.trim() !== PANEL_KEY) {
+  if (!isKeyValid(apiKey)) {
     return res.status(401).json({ ok: false, message: 'Yetkisiz erişim.' });
   }
   next();
