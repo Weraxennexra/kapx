@@ -198,7 +198,7 @@
         .search-row {
             display: flex;
             gap: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
         }
 
         .uid-input {
@@ -238,6 +238,42 @@
 
         .action-btn:disabled {
             opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .toolbar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            min-height: 30px;
+        }
+
+        .status-note {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-left: auto;
+        }
+
+        .copy-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .copy-btn:disabled {
+            opacity: 0.5;
             cursor: not-allowed;
         }
 
@@ -306,70 +342,49 @@
             word-break: break-word;
         }
 
-        .friend-list {
+        .friend-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 8px;
-            margin-top: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
         }
 
-        .friend-item {
+        .friend-card {
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 9px 12px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .friend-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .friend-uid {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: #93c5fd;
+            font-weight: 600;
+        }
+
+        .friend-name {
             font-size: 13px;
+            font-weight: 700;
             color: var(--text);
             word-break: break-word;
         }
 
-        .result-box {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow: hidden;
-        }
-
-        .result-bar {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding: 12px 16px;
-            background: rgba(255, 255, 255, 0.02);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .copy-btn {
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text);
-            border: 1px solid var(--border);
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .copy-btn:hover {
-            background: rgba(255, 255, 255, 0.12);
-        }
-
-        .parsed-body {
-            margin: 0;
-            padding: 18px;
-            font-size: 13px;
-            line-height: 1.6;
-            color: var(--text);
-            max-height: 460px;
-            overflow-y: auto;
-        }
-
-        .status-note {
+        .friend-meta {
+            font-size: 11px;
             color: var(--muted);
-            font-size: 13px;
+            word-break: break-word;
         }
 
         .extracted-list {
@@ -442,17 +457,16 @@
                 <button id="actionBtn" class="action-btn" disabled onclick="runQuery()">Sorgula</button>
             </div>
 
+            <div class="toolbar-row">
+                <span class="status-note" id="statusMsg">Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.</span>
+                <button class="copy-btn" id="copyBtn" disabled onclick="copyResult()">Çıktıyı Kopyala</button>
+            </div>
+
             <div class="section-block" id="accountBlock"></div>
             <div class="section-block" id="googleBlock"></div>
             <div class="section-block" id="facebookBlock"></div>
             <div class="section-block" id="deviceBlock"></div>
-
-            <div class="result-box">
-                <div class="result-bar">
-                    <button class="copy-btn" id="copyBtn" disabled onclick="copyResult()">Çıktıyı Kopyala</button>
-                </div>
-                <div class="parsed-body" id="outputPre"><span class="status-note">Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.</span></div>
-            </div>
+            <div class="section-block" id="friendBlock"></div>
         </div>
     </div>
 
@@ -495,11 +509,15 @@
         let lastPlainCopyText = '';
 
         function hideAllBlocks() {
-            for (const id of ['accountBlock', 'googleBlock', 'facebookBlock', 'deviceBlock']) {
+            for (const id of ['accountBlock', 'googleBlock', 'facebookBlock', 'deviceBlock', 'friendBlock']) {
                 const el = document.getElementById(id);
                 el.classList.remove('visible');
                 el.innerHTML = '';
             }
+        }
+
+        function setStatus(text) {
+            document.getElementById('statusMsg').textContent = text;
         }
 
         function escapeHtml(str) {
@@ -578,56 +596,112 @@
             }</div>`;
         }
 
+        function parseSingleFriendEntry(rawEntry) {
+            const text = String(rawEntry || '').trim();
+            const uidMatch = text.match(/^(\d{6,})\s+(.+)$/);
+            const uid = uidMatch ? uidMatch[1] : '';
+            let rest = uidMatch ? uidMatch[2].trim() : text;
+
+            const knownStatuses = ['friend, following', 'friend online', 'friend', 'following', 'bit64', 'bit32', 'online', 'offline'];
+            let statusPart = '';
+            let countryPart = '';
+
+            const statusRegex = new RegExp(`\\b(${knownStatuses.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\s*$`, 'i');
+            const stMatch = rest.match(statusRegex);
+            if (stMatch) {
+                statusPart = stMatch[1].trim();
+                rest = rest.slice(0, stMatch.index).trim();
+            }
+
+            const countryMatch = rest.match(/\b([A-Z]{2})\s*$/);
+            if (countryMatch) {
+                countryPart = countryMatch[1].trim();
+                rest = rest.slice(0, countryMatch.index).trim();
+            }
+
+            const name = rest || 'Bilinmiyor';
+            const meta = [countryPart, statusPart].filter(Boolean).join(' • ');
+
+            return { uid, name, meta, raw: text };
+        }
+
         function renderFriendText(text) {
             const clean = String(text || '').trim();
-            const outEl = document.getElementById('outputPre');
+            const fBlock = document.getElementById('friendBlock');
 
             if (!clean) {
                 lastPlainCopyText = '';
-                outEl.innerHTML = `<div class="status-note">Arkadaş listesi boş.</div>`;
+                setStatus('Arkadaş listesi boş.');
                 return;
             }
 
-            const accountMatch = clean.match(/ACCOUNT\s*:\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*([^\s]+)/i);
             const summaryMatch = clean.match(/(total\s+\d+(?:\s*\|\s*mutual\s+\d+)?(?:\s*\|\s*following\s+\d+)?)\s*-*\s*$/i);
-
             const summaryText = summaryMatch ? summaryMatch[1].trim() : '';
             const withoutSummary = summaryMatch ? clean.slice(0, summaryMatch.index).trim() : clean;
 
-            const parts = withoutSummary
+            const rawSegments = withoutSummary
                 .split(/\s+-\s+/)
                 .map(s => s.replace(/^-+|-+$/g, '').trim())
                 .filter(Boolean);
 
-            const friends = parts.filter((item, idx) => {
-                if (idx === 0 && /^ACCOUNT\s*:/i.test(item)) return false;
-                if (/^total\s+\d+/i.test(item)) return false;
-                return true;
-            });
+            let accountUid = '';
+            let accountName = '';
+            let accountCountry = '';
+
+            if (rawSegments.length && /^ACCOUNT\s*:/i.test(rawSegments[0])) {
+                const headerBody = rawSegments[0].replace(/^ACCOUNT\s*:\s*/i, '');
+                const pipeParts = headerBody.split('|').map(p => p.trim()).filter(Boolean);
+                accountUid = pipeParts[0] || '';
+                accountName = pipeParts[1] || '';
+
+                const tailStr = pipeParts.slice(2).join(' ');
+                const tailCountry = tailStr.match(/\b([A-Z]{2})\b/);
+                if (tailCountry) {
+                    accountCountry = tailCountry[1];
+                }
+            }
+
+            const friends = rawSegments
+                .filter((item, idx) => {
+                    if (idx === 0 && /^ACCOUNT\s*:/i.test(item)) return false;
+                    if (/^total\s+\d+/i.test(item)) return false;
+                    return true;
+                })
+                .map(parseSingleFriendEntry);
 
             const headerCards = [];
-            if (accountMatch) {
-                headerCards.push(['Hesap UID', accountMatch[1].trim()]);
-                headerCards.push(['Hesap Adı', accountMatch[2].trim()]);
-                headerCards.push(['Ülke', accountMatch[3].trim()]);
-            }
-            if (summaryText) {
-                headerCards.push(['Özet', summaryText]);
-            }
+            if (hasValue(accountUid)) headerCards.push(['Hesap UID', accountUid]);
+            if (hasValue(accountName)) headerCards.push(['Hesap Adı', accountName]);
+            if (hasValue(accountCountry)) headerCards.push(['Ülke', accountCountry]);
+            if (hasValue(summaryText)) headerCards.push(['Özet', summaryText]);
             headerCards.push(['Listelenen Kişi', String(friends.length)]);
 
             const copyLines = [];
             headerCards.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
-            friends.forEach((f, i) => copyLines.push(`${i + 1}. ${f}`));
+            friends.forEach((f, i) => {
+                const extra = [f.uid ? `UID: ${f.uid}` : '', f.meta].filter(Boolean).join(' | ');
+                copyLines.push(`${i + 1}. ${f.name}${extra ? ` (${extra})` : ''}`);
+            });
             lastPlainCopyText = copyLines.join('\n');
 
             const friendsHtml = friends.length
-                ? `<div class="friend-list">${
-                    friends.map((f, idx) => `<div class="friend-item">${idx + 1}. ${escapeHtml(f)}</div>`).join('')
+                ? `<div class="friend-grid">${
+                    friends.map((f, idx) => `
+                        <div class="friend-card">
+                            <div class="friend-top">
+                                <span>#${idx + 1}</span>
+                                <span class="friend-uid">${escapeHtml(f.uid || '—')}</span>
+                            </div>
+                            <div class="friend-name">${escapeHtml(f.name)}</div>
+                            ${f.meta ? `<div class="friend-meta">${escapeHtml(f.meta)}</div>` : ''}
+                        </div>
+                    `).join('')
                 }</div>`
-                : `<div class="status-note" style="margin-top:10px;">Kayıtlı arkadaş satırı bulunamadı.</div>`;
+                : `<div class="status-note" style="margin-top:10px;">Kayıtlı arkadaş bulunamadı.</div>`;
 
-            outEl.innerHTML = `${renderCards(headerCards)}${friendsHtml}`;
+            fBlock.innerHTML = `<div class="section-head">Arkadaş Listesi</div>${renderCards(headerCards)}${friendsHtml}`;
+            fBlock.classList.add('visible');
+            setStatus('');
         }
 
         function renderExtractedSections(rawData, tabKey) {
@@ -642,7 +716,7 @@
             if (!parsed || typeof parsed !== 'object') {
                 const text = hasValue(parsed) ? String(parsed) : 'Ayıklanacak veri bulunamadı.';
                 lastPlainCopyText = text;
-                document.getElementById('outputPre').innerHTML = `<div class="status-note">${escapeHtml(text)}</div>`;
+                setStatus(text);
                 return;
             }
 
@@ -699,10 +773,18 @@
             const facebookObj = parseJsonIfString(facebookRaw);
             if (facebookObj && typeof facebookObj === 'object') {
                 const fBlock = document.getElementById('facebookBlock');
-                const fEntries = flattenEntries(facebookObj);
-                fBlock.innerHTML = `<div class="section-head">Facebook</div>${renderCards(fEntries)}`;
-                fBlock.classList.add('visible');
-                fEntries.forEach(([k, v]) => copyLines.push(`facebook.${k}: ${v}`));
+                const hiddenFbKeys = new Set(['src', 'platform']);
+                const filteredFb = Array.isArray(facebookObj)
+                    ? facebookObj
+                    : Object.fromEntries(
+                        Object.entries(facebookObj).filter(([k]) => !hiddenFbKeys.has(k.toLowerCase()))
+                    );
+                const fEntries = flattenEntries(filteredFb);
+                if (fEntries.length) {
+                    fBlock.innerHTML = `<div class="section-head">Facebook</div>${renderCards(fEntries)}`;
+                    fBlock.classList.add('visible');
+                    fEntries.forEach(([k, v]) => copyLines.push(`facebook.${k}: ${v}`));
+                }
             }
 
             const deviceModelRaw =
@@ -715,22 +797,24 @@
                 findFieldDeep(parsed, 'deviceId') ??
                 findFieldDeep(parsed, 'device_id');
 
-            let deviceObj = parseJsonIfString(deviceModelRaw);
-            if (deviceObj && typeof deviceObj !== 'object' && !Array.isArray(deviceObj)) {
-                deviceObj = hasValue(deviceObj) ? { Model: String(deviceObj) } : null;
-            }
-            if (!deviceObj && hasValue(deviceIdRaw)) {
-                deviceObj = {};
-            }
-            if (deviceObj && typeof deviceObj === 'object' && !Array.isArray(deviceObj) && hasValue(deviceIdRaw)) {
-                if (!Object.prototype.hasOwnProperty.call(deviceObj, 'DeviceID') || !hasValue(deviceObj.DeviceID)) {
-                    deviceObj.DeviceID = String(deviceIdRaw);
-                }
+            let parsedDevice = parseJsonIfString(deviceModelRaw);
+            let modelVal = '';
+            if (parsedDevice && typeof parsedDevice === 'object' && !Array.isArray(parsedDevice)) {
+                modelVal = parsedDevice.Model ?? parsedDevice.model ?? '';
+            } else if (hasValue(parsedDevice)) {
+                modelVal = String(parsedDevice);
             }
 
-            if (deviceObj && typeof deviceObj === 'object') {
+            const dEntries = [];
+            if (hasValue(modelVal)) {
+                dEntries.push(['Model', String(modelVal)]);
+            }
+            if (hasValue(deviceIdRaw)) {
+                dEntries.push(['DeviceID', String(deviceIdRaw)]);
+            }
+
+            if (dEntries.length) {
                 const dBlock = document.getElementById('deviceBlock');
-                const dEntries = flattenEntries(deviceObj);
                 dBlock.innerHTML = `<div class="section-head">Device</div>${renderCards(dEntries)}`;
                 dBlock.classList.add('visible');
                 dEntries.forEach(([k, v]) => copyLines.push(`Device.${k}: ${v}`));
@@ -738,11 +822,10 @@
 
             lastPlainCopyText = copyLines.join('\n');
 
-            const outEl = document.getElementById('outputPre');
             if (copyLines.length) {
-                outEl.innerHTML = `<div class="status-note">Seçili alanlar yukarıdaki kutulara ayıklandı.</div>`;
+                setStatus('');
             } else {
-                outEl.innerHTML = `<div class="status-note">Seçili alanlardan (DeviceModel, DeviceID, google, uname, Ülke, facebook) veri gelmedi.</div>`;
+                setStatus('Seçili alanlardan (DeviceModel, DeviceID, google, uname, Ülke, facebook) veri gelmedi.');
             }
         }
 
@@ -800,7 +883,7 @@
             document.getElementById('uidInput').value = '';
             hideAllBlocks();
             setPanelLock(false);
-            resetResultBox('Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.');
+            setStatus('Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.');
         }
 
         function switchTab(tabKey) {
@@ -827,12 +910,8 @@
             document.getElementById('actionBtn').textContent = cfg.btnText;
 
             hideAllBlocks();
-            resetResultBox(`${cfg.title} seçildi. Bir UID girin.`);
-        }
-
-        function resetResultBox(message) {
             lastPlainCopyText = '';
-            document.getElementById('outputPre').innerHTML = `<span class="status-note">${escapeHtml(message)}</span>`;
+            setStatus(`${cfg.title} seçildi. Bir UID girin.`);
         }
 
         async function runQuery() {
@@ -845,7 +924,7 @@
             const uid = uidInput.value.trim();
             if (!uid) {
                 hideAllBlocks();
-                resetResultBox('Lütfen geçerli bir UID girin.');
+                setStatus('Lütfen geçerli bir UID girin.');
                 uidInput.focus();
                 return;
             }
@@ -858,13 +937,12 @@
 
             const currentRequestTab = activeTab;
             const btn = document.getElementById('actionBtn');
-            const outputPre = document.getElementById('outputPre');
 
             hideAllBlocks();
             lastPlainCopyText = '';
             btn.disabled = true;
             btn.textContent = 'İstek Atılıyor...';
-            outputPre.innerHTML = `<span class="status-note">[${escapeHtml(currentRequestTab)}] için UID=${escapeHtml(uid)} gönderiliyor...</span>`;
+            setStatus(`[${currentRequestTab}] için UID=${uid} gönderiliyor...`);
 
             try {
                 const res = await fetch(`/api/${encodeURIComponent(currentRequestTab)}/${encodeURIComponent(uid)}`, {
@@ -900,7 +978,7 @@
 
                 hideAllBlocks();
                 lastPlainCopyText = `Hata: ${err.message}`;
-                outputPre.innerHTML = `<div class="status-note">İstek sırasında hata oluştu: ${escapeHtml(err.message)}</div>`;
+                setStatus(`İstek sırasında hata oluştu: ${err.message}`);
             } finally {
                 if (activeController === controller) {
                     activeController = null;
@@ -914,7 +992,8 @@
 
         async function copyResult() {
             if (!isUnlocked) return;
-            const text = lastPlainCopyText || document.getElementById('outputPre').innerText.trim();
+            const text = lastPlainCopyText || '';
+            if (!text) return;
             const copyBtn = document.getElementById('copyBtn');
             try {
                 await navigator.clipboard.writeText(text);
