@@ -116,15 +116,11 @@
             background: rgba(255, 255, 255, 0.08);
         }
 
-        .panel.locked {
-            opacity: 0.45;
-            pointer-events: none;
-            user-select: none;
-        }
-
+        .panel.locked,
         .tabs.locked {
             opacity: 0.45;
             pointer-events: none;
+            user-select: none;
         }
 
         .tabs {
@@ -255,6 +251,71 @@
             cursor: not-allowed;
         }
 
+        .section-block {
+            display: none;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        .section-block.visible {
+            display: block;
+        }
+
+        .section-head {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .profile-row {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .account-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+            background: #131b2e;
+            flex-shrink: 0;
+        }
+
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 10px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .field-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .field-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .field-val {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            word-break: break-word;
+        }
+
         .result-box {
             background: var(--bg-elevated);
             border: 1px solid var(--border);
@@ -320,17 +381,25 @@
             background: rgba(255, 255, 255, 0.12);
         }
 
-        pre {
+        .parsed-body {
             margin: 0;
             padding: 18px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             font-size: 13px;
             line-height: 1.6;
-            color: #a7f3d0;
-            overflow-x: auto;
-            max-height: 440px;
-            white-space: pre-wrap;
-            word-break: break-word;
+            color: var(--text);
+            max-height: 460px;
+            overflow-y: auto;
+        }
+
+        .status-note {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .extracted-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
         }
 
         @media (max-width: 680px) {
@@ -398,6 +467,10 @@
                 <button id="actionBtn" class="action-btn" disabled onclick="runQuery()">Sorgula</button>
             </div>
 
+            <div class="section-block" id="googleBlock"></div>
+            <div class="section-block" id="facebookBlock"></div>
+            <div class="section-block" id="deviceBlock"></div>
+
             <div class="result-box">
                 <div class="result-bar">
                     <div class="meta-group">
@@ -406,7 +479,7 @@
                     </div>
                     <button class="copy-btn" id="copyBtn" disabled onclick="copyResult()">Çıktıyı Kopyala</button>
                 </div>
-                <pre id="outputPre">Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.</pre>
+                <div class="parsed-body" id="outputPre"><span class="status-note">Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.</span></div>
             </div>
         </div>
     </div>
@@ -451,6 +524,182 @@
         let activeController = null;
         let verifiedKey = sessionStorage.getItem('panel_key') || '';
         let isUnlocked = false;
+        let lastPlainCopyText = '';
+
+        function hideAllBlocks() {
+            for (const id of ['googleBlock', 'facebookBlock', 'deviceBlock']) {
+                const el = document.getElementById(id);
+                el.classList.remove('visible');
+                el.innerHTML = '';
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function parseJsonIfString(val) {
+            if (typeof val !== 'string') return val;
+            const trimmed = val.trim();
+            if (!trimmed) return val;
+            try {
+                return JSON.parse(trimmed);
+            } catch {
+                return val;
+            }
+        }
+
+        function findFieldDeep(node, keyName) {
+            if (!node || typeof node !== 'object') return undefined;
+            if (Object.prototype.hasOwnProperty.call(node, keyName) && node[keyName] !== undefined && node[keyName] !== null && node[keyName] !== '') {
+                return node[keyName];
+            }
+            for (const val of Object.values(node)) {
+                if (val && typeof val === 'object') {
+                    const found = findFieldDeep(val, keyName);
+                    if (found !== undefined) return found;
+                }
+            }
+            return undefined;
+        }
+
+        function flattenEntries(node, prefix = '', out = []) {
+            if (node === null || node === undefined || node === '') return out;
+            if (typeof node !== 'object') {
+                out.push([prefix || 'Değer', String(node)]);
+                return out;
+            }
+            if (Array.isArray(node)) {
+                node.forEach((item, idx) => {
+                    const key = prefix ? `${prefix}[${idx}]` : `[${idx}]`;
+                    if (item !== null && typeof item === 'object') {
+                        flattenEntries(item, key, out);
+                    } else if (item !== undefined && item !== null && item !== '') {
+                        out.push([key, String(item)]);
+                    }
+                });
+                return out;
+            }
+            for (const [k, v] of Object.entries(node)) {
+                const nextKey = prefix ? `${prefix}.${k}` : k;
+                if (v !== null && typeof v === 'object') {
+                    flattenEntries(v, nextKey, out);
+                } else if (v !== undefined && v !== null && v !== '') {
+                    out.push([nextKey, String(v)]);
+                }
+            }
+            return out;
+        }
+
+        function renderCards(pairs) {
+            return `<div class="extracted-list">${
+                pairs.map(([k, v]) => `
+                    <div class="field-card">
+                        <div class="field-label">${escapeHtml(k)}</div>
+                        <div class="field-val">${escapeHtml(v)}</div>
+                    </div>
+                `).join('')
+            }</div>`;
+        }
+
+        function renderExtractedSections(rawData) {
+            hideAllBlocks();
+            const parsed = parseJsonIfString(rawData);
+
+            if (!parsed || typeof parsed !== 'object') {
+                const text = parsed === undefined || parsed === null || String(parsed).trim() === ''
+                    ? 'Yanıt boş.'
+                    : String(parsed);
+                lastPlainCopyText = text;
+                document.getElementById('outputPre').innerHTML = `<div class="status-note">${escapeHtml(text)}</div>`;
+                return;
+            }
+
+            const googleObj = parseJsonIfString(findFieldDeep(parsed, 'google'));
+            const facebookObj = parseJsonIfString(findFieldDeep(parsed, 'facebook'));
+            const deviceObj = parseJsonIfString(findFieldDeep(parsed, 'CihazModeli'));
+            const unameVal = findFieldDeep(parsed, 'uname');
+            const countryVal = findFieldDeep(parsed, 'Ülke');
+
+            const copyLines = [];
+
+            if (googleObj && typeof googleObj === 'object') {
+                const gBlock = document.getElementById('googleBlock');
+                const gEntries = [];
+                const order = ['name', 'e-posta', 'id', 'given_name', 'soyadı', 'email_verified', 'platform', 'locale'];
+                for (const k of order) {
+                    if (googleObj[k] !== undefined && googleObj[k] !== null && googleObj[k] !== '') {
+                        gEntries.push([k, String(googleObj[k])]);
+                    }
+                }
+                for (const [k, v] of Object.entries(googleObj)) {
+                    if (k === 'resim' || order.includes(k)) continue;
+                    if (v !== undefined && v !== null && v !== '') {
+                        gEntries.push([k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
+                    }
+                }
+                const avatar = googleObj.resim
+                    ? `<img class="account-avatar" src="${escapeHtml(String(googleObj.resim))}" alt="resim" onerror="this.style.display='none'">`
+                    : '';
+                gBlock.innerHTML = `<div class="section-head">Google</div><div class="profile-row">${avatar}<div class="fields-grid">${
+                    gEntries.map(([k, v]) => `<div class="field-card"><div class="field-label">${escapeHtml(k)}</div><div class="field-val">${escapeHtml(v)}</div></div>`).join('')
+                }</div></div>`;
+                gBlock.classList.add('visible');
+                gEntries.forEach(([k, v]) => copyLines.push(`google.${k}: ${v}`));
+                if (googleObj.resim) copyLines.push(`google.resim: ${googleObj.resim}`);
+            }
+
+            if (facebookObj && typeof facebookObj === 'object') {
+                const fBlock = document.getElementById('facebookBlock');
+                const fEntries = flattenEntries(facebookObj);
+                fBlock.innerHTML = `<div class="section-head">Facebook</div>${renderCards(fEntries)}`;
+                fBlock.classList.add('visible');
+                fEntries.forEach(([k, v]) => copyLines.push(`facebook.${k}: ${v}`));
+            }
+
+            if (deviceObj && typeof deviceObj === 'object') {
+                const dBlock = document.getElementById('deviceBlock');
+                const dEntries = flattenEntries(deviceObj);
+                dBlock.innerHTML = `<div class="section-head">CihazModeli</div>${renderCards(dEntries)}`;
+                dBlock.classList.add('visible');
+                dEntries.forEach(([k, v]) => copyLines.push(`CihazModeli.${k}: ${v}`));
+            }
+
+            const otherEntries = [];
+            if (countryVal !== undefined && countryVal !== null && String(countryVal).trim() !== '') {
+                otherEntries.push(['Ülke', String(countryVal)]);
+            }
+            if (unameVal !== undefined && unameVal !== null && String(unameVal).trim() !== '') {
+                otherEntries.push(['uname', String(unameVal)]);
+            }
+
+            const excludedTopKeys = new Set(['google', 'facebook', 'CihazModeli', 'Ülke', 'uname']);
+            for (const [k, v] of Object.entries(parsed)) {
+                if (excludedTopKeys.has(k)) continue;
+                if (v === undefined || v === null || v === '') continue;
+                if (typeof v === 'object') {
+                    flattenEntries(v, k, otherEntries);
+                } else {
+                    otherEntries.push([k, String(v)]);
+                }
+            }
+
+            otherEntries.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
+            lastPlainCopyText = copyLines.join('\n');
+
+            const outEl = document.getElementById('outputPre');
+            if (otherEntries.length) {
+                outEl.innerHTML = renderCards(otherEntries);
+            } else if (copyLines.length) {
+                outEl.innerHTML = `<div class="status-note">Veriler yukarıdaki alanlara ayıklandı.</div>`;
+            } else {
+                outEl.innerHTML = `<div class="status-note">Gösterilecek veri bulunamadı.</div>`;
+            }
+        }
 
         function setPanelLock(unlocked) {
             isUnlocked = unlocked;
@@ -504,6 +753,7 @@
             sessionStorage.removeItem('panel_key');
             document.getElementById('keyInput').value = '';
             document.getElementById('uidInput').value = '';
+            hideAllBlocks();
             setPanelLock(false);
             resetResultBox('Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.');
         }
@@ -532,31 +782,17 @@
             document.getElementById('actionBtn').disabled = false;
             document.getElementById('actionBtn').textContent = cfg.btnText;
 
+            hideAllBlocks();
             resetResultBox(`${cfg.title} seçildi. Bir UID girin.`);
         }
 
         function resetResultBox(message) {
+            lastPlainCopyText = '';
             const badge = document.getElementById('statusBadge');
             badge.className = 'badge badge-idle';
             badge.textContent = 'BEKLENİYOR';
             document.getElementById('timeMeta').textContent = 'Süre: —';
-            document.getElementById('outputPre').textContent = message;
-        }
-
-        function formatOutput(data) {
-            if (data === null || data === undefined) return '';
-            if (typeof data === 'string') {
-                const trimmed = data.trim();
-                try {
-                    return JSON.stringify(JSON.parse(trimmed), null, 2);
-                } catch {
-                    return data;
-                }
-            }
-            if (typeof data === 'object') {
-                return JSON.stringify(data, null, 2);
-            }
-            return String(data);
+            document.getElementById('outputPre').innerHTML = `<span class="status-note">${escapeHtml(message)}</span>`;
         }
 
         async function runQuery() {
@@ -568,6 +804,7 @@
             const uidInput = document.getElementById('uidInput');
             const uid = uidInput.value.trim();
             if (!uid) {
+                hideAllBlocks();
                 resetResultBox('Lütfen geçerli bir UID girin.');
                 uidInput.focus();
                 return;
@@ -585,12 +822,14 @@
             const timeMeta = document.getElementById('timeMeta');
             const outputPre = document.getElementById('outputPre');
 
+            hideAllBlocks();
+            lastPlainCopyText = '';
             btn.disabled = true;
             btn.textContent = 'İstek Atılıyor...';
             badge.className = 'badge badge-idle';
             badge.textContent = 'YÜKLENİYOR';
             timeMeta.textContent = 'Süre: ...';
-            outputPre.textContent = `[${currentRequestTab}] için UID=${uid} gönderiliyor...`;
+            outputPre.innerHTML = `<span class="status-note">[${escapeHtml(currentRequestTab)}] için UID=${escapeHtml(uid)} gönderiliyor...</span>`;
 
             const clientStart = performance.now();
 
@@ -632,16 +871,18 @@
                 timeMeta.textContent = `Süre: ${elapsed}`;
 
                 const displayData = payload.data !== undefined ? payload.data : payload;
-                outputPre.textContent = formatOutput(displayData);
+                renderExtractedSections(displayData);
             } catch (err) {
                 if (err.name === 'AbortError') return;
                 if (activeTab !== currentRequestTab) return;
 
+                hideAllBlocks();
+                lastPlainCopyText = `Hata: ${err.message}`;
                 const elapsed = `${Math.round(performance.now() - clientStart)} ms`;
                 badge.className = 'badge badge-err';
                 badge.textContent = 'HATA';
                 timeMeta.textContent = `Süre: ${elapsed}`;
-                outputPre.textContent = `İstek sırasında hata oluştu: ${err.message}`;
+                outputPre.innerHTML = `<div class="status-note">İstek sırasında hata oluştu: ${escapeHtml(err.message)}</div>`;
             } finally {
                 if (activeController === controller) {
                     activeController = null;
@@ -655,7 +896,7 @@
 
         async function copyResult() {
             if (!isUnlocked) return;
-            const text = document.getElementById('outputPre').textContent;
+            const text = lastPlainCopyText || document.getElementById('outputPre').innerText.trim();
             const copyBtn = document.getElementById('copyBtn');
             try {
                 await navigator.clipboard.writeText(text);
