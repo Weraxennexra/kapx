@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UID Kontrol Paneli</title>
+    <style>
+        :root {
+            --bg-main: #070b14;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --bg-elevated: #0d1322;
+            --border: rgba(148, 163, 184, 0.14);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.14), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.10), transparent 40%),
+                linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+            background-size: auto, auto, 32px 32px, 32px 32px;
+            color: var(--text);
+            padding: 32px 18px;
+        }
+
+        .wrapper {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .top-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 16px var(--accent);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand p {
+            margin: 2px 0 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .key-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+
+        .key-input {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            width: 190px;
+            outline: none;
+        }
+
+        .key-input:focus {
+            border-color: var(--accent);
+        }
+
+        .key-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .key-btn.clear {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .panel.locked {
+            opacity: 0.45;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .tabs.locked {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: var(--bg-card);
+            padding: 8px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--muted);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background: var(--accent);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .mode-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .mode-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .mode-desc {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 4px 0 0;
+        }
+
+        .endpoint-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12px;
+            color: #cbd5e1;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .uid-input {
+            flex: 1;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .uid-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .action-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 0 24px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, filter 0.2s;
+            min-width: 135px;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .result-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .meta-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .badge {
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.02em;
+        }
+
+        .badge-idle {
+            background: rgba(148, 163, 184, 0.14);
+            color: #cbd5e1;
+        }
+
+        .badge-ok {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+        }
+
+        .badge-err {
+            background: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        pre {
+            margin: 0;
+            padding: 18px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #a7f3d0;
+            overflow-x: auto;
+            max-height: 440px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        @media (max-width: 680px) {
+            .tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .search-row {
+                flex-direction: column;
+            }
+            .action-btn {
+                padding: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="top-header">
+            <div class="brand">
+                <div class="brand-dot" id="brandDot"></div>
+                <div>
+                    <h1>UID Operasyon Paneli</h1>
+                    <p>By Eşkıya</p>
+                </div>
+            </div>
+
+            <div class="key-box">
+                <input
+                    type="password"
+                    id="keyInput"
+                    class="key-input"
+                    placeholder="Key girin..."
+                    onkeydown="if (event.key === 'Enter') verifyKey()"
+                >
+                <button class="key-btn" onclick="verifyKey()">Giriş</button>
+                <button class="key-btn clear" onclick="logoutKey()">Çıkış</button>
+            </div>
+        </div>
+
+        <div class="tabs locked" id="tabsBar" role="tablist">
+            <button class="tab-btn active" data-tab="baseinfo" onclick="switchTab('baseinfo')">UID Lookup</button>
+            <button class="tab-btn" data-tab="friend" onclick="switchTab('friend')">Arkadaş Listesine Bakma</button>
+            <button class="tab-btn" data-tab="kick" onclick="switchTab('kick')">Oyuncuyu Oyundan Atma</button>
+            <button class="tab-btn" data-tab="bandev" onclick="switchTab('bandev')">Cihaz Ban</button>
+        </div>
+
+        <div class="panel locked" id="mainPanel">
+            <div class="mode-banner">
+                <div>
+                    <h2 class="mode-title" id="modeTitle">UID Sorgulama</h2>
+                    <p class="mode-desc" id="modeDesc">By Eşkıya.</p>
+                </div>
+                <span class="endpoint-pill" id="endpointPill">baseinfo.freesrv.com</span>
+            </div>
+
+            <div class="search-row">
+                <input
+                    type="text"
+                    id="uidInput"
+                    class="uid-input"
+                    placeholder="UID girin ve Enter'a basın..."
+                    disabled
+                    onkeydown="if (event.key === 'Enter') runQuery()"
+                >
+                <button id="actionBtn" class="action-btn" disabled onclick="runQuery()">Sorgula</button>
+            </div>
+
+            <div class="result-box">
+                <div class="result-bar">
+                    <div class="meta-group">
+                        <span id="statusBadge" class="badge badge-idle">BEKLENİYOR</span>
+                        <span id="timeMeta">Süre: —</span>
+                    </div>
+                    <button class="copy-btn" id="copyBtn" disabled onclick="copyResult()">Çıktıyı Kopyala</button>
+                </div>
+                <pre id="outputPre">Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TAB_CONFIG = {
+            baseinfo: {
+                title: 'UID Sorgulama',
+                desc: 'By Eşkıya.',
+                host: 'baseinfo.freesrv.com',
+                btnText: 'Sorgula',
+                accent: '#3b82f6',
+                glow: 'rgba(59, 130, 246, 0.25)'
+            },
+            friend: {
+                title: 'Arkadaş Listesine Bakma İşlemi',
+                desc: 'Hedef Oyuncunun Arkadaş Listesine Bakar',
+                host: 'friendapi.xeon-eb0.workers.dev',
+                btnText: 'Gönder',
+                accent: '#10b981',
+                glow: 'rgba(16, 185, 129, 0.25)'
+            },
+            kick: {
+                title: 'Kick  İşlemi',
+                desc: 'Oyuncuyu Oyundan Atar',
+                host: 'kick.xeon-eb0.workers.dev',
+                btnText: 'Kick At',
+                accent: '#f59e0b',
+                glow: 'rgba(245, 158, 11, 0.25)'
+            },
+            bandev: {
+                title: 'Cihaz Ban İşlemi',
+                desc: 'Hedef Oyuncuya Cihaz Ban Atar',
+                host: 'bandev2.xeon-eb0.workers.dev/bandev',
+                btnText: 'Uygula',
+                accent: '#ef4444',
+                glow: 'rgba(239, 68, 68, 0.25)'
+            }
+        };
+
+        let activeTab = 'baseinfo';
+        let activeController = null;
+        let verifiedKey = sessionStorage.getItem('panel_key') || '';
+        let isUnlocked = false;
+
+        function setPanelLock(unlocked) {
+            isUnlocked = unlocked;
+            document.getElementById('tabsBar').classList.toggle('locked', !unlocked);
+            document.getElementById('mainPanel').classList.toggle('locked', !unlocked);
+            document.getElementById('uidInput').disabled = !unlocked;
+            document.getElementById('actionBtn').disabled = !unlocked;
+            document.getElementById('copyBtn').disabled = !unlocked;
+        }
+
+        async function verifyKey(presetKey = null) {
+            const inputEl = document.getElementById('keyInput');
+            const keyVal = (presetKey !== null ? presetKey : inputEl.value).trim();
+
+            if (!keyVal) {
+                setPanelLock(false);
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: keyVal })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.ok) {
+                    verifiedKey = keyVal;
+                    sessionStorage.setItem('panel_key', verifiedKey);
+                    setPanelLock(true);
+                    document.getElementById('uidInput').focus();
+                } else {
+                    verifiedKey = '';
+                    sessionStorage.removeItem('panel_key');
+                    setPanelLock(false);
+                    alert(data.message || 'Geçersiz key.');
+                }
+            } catch {
+                setPanelLock(false);
+                alert('Key doğrulanırken hata oluştu.');
+            }
+        }
+
+        function logoutKey() {
+            if (activeController) {
+                activeController.abort();
+                activeController = null;
+            }
+            verifiedKey = '';
+            sessionStorage.removeItem('panel_key');
+            document.getElementById('keyInput').value = '';
+            document.getElementById('uidInput').value = '';
+            setPanelLock(false);
+            resetResultBox('Henüz istek gönderilmedi. Yukarıya bir UID girip işlemi başlatın.');
+        }
+
+        function switchTab(tabKey) {
+            if (!isUnlocked || !TAB_CONFIG[tabKey]) return;
+
+            if (activeController) {
+                activeController.abort();
+                activeController = null;
+            }
+
+            activeTab = tabKey;
+            const cfg = TAB_CONFIG[tabKey];
+
+            document.documentElement.style.setProperty('--accent', cfg.accent);
+            document.documentElement.style.setProperty('--accent-glow', cfg.glow);
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabKey);
+            });
+
+            document.getElementById('modeTitle').textContent = cfg.title;
+            document.getElementById('modeDesc').textContent = cfg.desc;
+            document.getElementById('endpointPill').textContent = cfg.host;
+            document.getElementById('actionBtn').disabled = false;
+            document.getElementById('actionBtn').textContent = cfg.btnText;
+
+            resetResultBox(`${cfg.title} seçildi. Bir UID girin.`);
+        }
+
+        function resetResultBox(message) {
+            const badge = document.getElementById('statusBadge');
+            badge.className = 'badge badge-idle';
+            badge.textContent = 'BEKLENİYOR';
+            document.getElementById('timeMeta').textContent = 'Süre: —';
+            document.getElementById('outputPre').textContent = message;
+        }
+
+        function formatOutput(data) {
+            if (data === null || data === undefined) return '';
+            if (typeof data === 'string') {
+                const trimmed = data.trim();
+                try {
+                    return JSON.stringify(JSON.parse(trimmed), null, 2);
+                } catch {
+                    return data;
+                }
+            }
+            if (typeof data === 'object') {
+                return JSON.stringify(data, null, 2);
+            }
+            return String(data);
+        }
+
+        async function runQuery() {
+            if (!isUnlocked || !verifiedKey) {
+                setPanelLock(false);
+                return;
+            }
+
+            const uidInput = document.getElementById('uidInput');
+            const uid = uidInput.value.trim();
+            if (!uid) {
+                resetResultBox('Lütfen geçerli bir UID girin.');
+                uidInput.focus();
+                return;
+            }
+
+            if (activeController) {
+                activeController.abort();
+            }
+            const controller = new AbortController();
+            activeController = controller;
+
+            const currentRequestTab = activeTab;
+            const btn = document.getElementById('actionBtn');
+            const badge = document.getElementById('statusBadge');
+            const timeMeta = document.getElementById('timeMeta');
+            const outputPre = document.getElementById('outputPre');
+
+            btn.disabled = true;
+            btn.textContent = 'İstek Atılıyor...';
+            badge.className = 'badge badge-idle';
+            badge.textContent = 'YÜKLENİYOR';
+            timeMeta.textContent = 'Süre: ...';
+            outputPre.textContent = `[${currentRequestTab}] için UID=${uid} gönderiliyor...`;
+
+            const clientStart = performance.now();
+
+            try {
+                const res = await fetch(`/api/${encodeURIComponent(currentRequestTab)}/${encodeURIComponent(uid)}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json, text/plain, */*',
+                        'x-api-key': verifiedKey
+                    },
+                    signal: controller.signal
+                });
+
+                if (res.status === 401) {
+                    logoutKey();
+                    alert('Key geçersiz veya oturum sonlandı.');
+                    return;
+                }
+
+                const rawText = await res.text();
+                let payload;
+                try {
+                    payload = JSON.parse(rawText);
+                } catch {
+                    payload = { ok: res.ok, status: res.status, data: rawText };
+                }
+
+                if (controller.signal.aborted || activeTab !== currentRequestTab) return;
+
+                const elapsed = payload.elapsedMs !== undefined && payload.elapsedMs !== null
+                    ? `${payload.elapsedMs} ms`
+                    : `${Math.round(performance.now() - clientStart)} ms`;
+
+                const isOk = Boolean(payload.ok);
+                const statusCode = payload.status ?? res.status;
+
+                badge.className = `badge ${isOk ? 'badge-ok' : 'badge-err'}`;
+                badge.textContent = `HTTP ${statusCode}`;
+                timeMeta.textContent = `Süre: ${elapsed}`;
+
+                const displayData = payload.data !== undefined ? payload.data : payload;
+                outputPre.textContent = formatOutput(displayData);
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+                if (activeTab !== currentRequestTab) return;
+
+                const elapsed = `${Math.round(performance.now() - clientStart)} ms`;
+                badge.className = 'badge badge-err';
+                badge.textContent = 'HATA';
+                timeMeta.textContent = `Süre: ${elapsed}`;
+                outputPre.textContent = `İstek sırasında hata oluştu: ${err.message}`;
+            } finally {
+                if (activeController === controller) {
+                    activeController = null;
+                }
+                if (activeTab === currentRequestTab && isUnlocked) {
+                    btn.disabled = false;
+                    btn.textContent = TAB_CONFIG[currentRequestTab].btnText;
+                }
+            }
+        }
+
+        async function copyResult() {
+            if (!isUnlocked) return;
+            const text = document.getElementById('outputPre').textContent;
+            const copyBtn = document.getElementById('copyBtn');
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            const oldText = copyBtn.textContent;
+            copyBtn.textContent = 'Kopyalandı!';
+            setTimeout(() => { copyBtn.textContent = oldText; }, 1200);
+        }
+
+        setPanelLock(false);
+        if (verifiedKey) {
+            document.getElementById('keyInput').value = verifiedKey;
+            verifyKey(verifiedKey);
+        }
+    </script>
+</body>
+</html>

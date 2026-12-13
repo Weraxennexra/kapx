@@ -1,0 +1,12 @@
+[
+  {
+    "key": "ESKIYA-VIP-2026",
+    "label": "VIP Key",
+    "active": true
+  },
+  {
+    "key": "TEST-1234",
+    "label": "Test Key",
+    "active": true
+  }
+]
