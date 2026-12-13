@@ -10,9 +10,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const KEYS_PATH = path.join(__dirname, 'keys.json');
 
-// Çalışan endpoint adreslerini buraya yaz
-const BASEINFO_API_URL = 'https://SENIN_BASEINFO_WORKER_ADRESIN/?uid=';
-const FRIEND_API_URL = 'https://SENIN_FRIEND_WORKER_ADRESIN/?uid=';
+// Çalışan endpoint adresleri
+const BASEINFO_API_URL = 'https://baseinfo.freesrv.com/?uid=';
+const FRIEND_API_URL = 'https://friendapi.xeon-eb0.workers.dev/?uid=';
 const KICK_API_URL = 'https://kick.xeon-eb0.workers.dev/?uid=';
 const BANDEV_API_URL = 'https://bandev2.xeon-eb0.workers.dev/bandev?uid=';
 const SENDNOTIF_API_URL = 'https://sendnotif.xeon-eb0.workers.dev/';
@@ -102,7 +102,7 @@ app.get('/api/baseinfo/:uid', checkApiKey, async (req, res) => {
     if (!uid) {
       return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     }
-    if (BASEINFO_API_URL.includes('SENIN_BASEINFO_WORKER_ADRESIN')) {
+    if (!BASEINFO_API_URL) {
       return res.status(500).json({ ok: false, message: 'BASEINFO_API_URL tanımlanmamış.' });
     }
     return await forwardGet(`${BASEINFO_API_URL}${uid}`, res);
@@ -117,7 +117,7 @@ app.get('/api/friend/:uid', checkApiKey, async (req, res) => {
     if (!uid) {
       return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     }
-    if (FRIEND_API_URL.includes('SENIN_FRIEND_WORKER_ADRESIN')) {
+    if (!FRIEND_API_URL) {
       return res.status(500).json({ ok: false, message: 'FRIEND_API_URL tanımlanmamış.' });
     }
     return await forwardGet(`${FRIEND_API_URL}${uid}`, res);
@@ -132,6 +132,9 @@ app.get('/api/kick/:uid', checkApiKey, async (req, res) => {
     if (!uid) {
       return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     }
+    if (!KICK_API_URL) {
+      return res.status(500).json({ ok: false, message: 'KICK_API_URL tanımlanmamış.' });
+    }
     return await forwardGet(`${KICK_API_URL}${uid}`, res);
   } catch (err) {
     return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
@@ -143,6 +146,9 @@ app.get('/api/bandev/:uid', checkApiKey, async (req, res) => {
     const uid = encodeURIComponent(String(req.params.uid || '').trim());
     if (!uid) {
       return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
+    }
+    if (!BANDEV_API_URL) {
+      return res.status(500).json({ ok: false, message: 'BANDEV_API_URL tanımlanmamış.' });
     }
     return await forwardGet(`${BANDEV_API_URL}${uid}`, res);
   } catch (err) {
@@ -160,6 +166,9 @@ app.get('/api/sendnotif', checkApiKey, async (req, res) => {
         ok: false,
         message: 'UID ve mesaj metni zorunludur.'
       });
+    }
+    if (!SENDNOTIF_API_URL) {
+      return res.status(500).json({ ok: false, message: 'SENDNOTIF_API_URL tanımlanmamış.' });
     }
 
     const params = new URLSearchParams({ uid, text });
