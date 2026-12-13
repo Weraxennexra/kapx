@@ -16,22 +16,21 @@ app.use(express.static(__dirname));
 function getValidKeys() {
   try {
     if (!fs.existsSync(KEYS_PATH)) return [];
-    const raw = fs.readFileSync(KEYS_PATH, 'utf8');
+    const raw = fs.readFileSync(KEYS_PATH, 'utf8').replace(/^\uFEFF/, '');
     const parsed = JSON.parse(raw);
 
-    if (Array.isArray(parsed)) {
-      return parsed.map(k => String(k).trim()).filter(Boolean);
-    }
-    if (parsed && Array.isArray(parsed.keys)) {
-      return parsed.keys.map(k => String(k).trim()).filter(Boolean);
-    }
-    if (parsed && typeof parsed === 'object') {
-      return Object.entries(parsed)
-        .filter(([, v]) => Boolean(v))
-        .map(([k]) => String(k).trim());
-    }
-    return [];
-  } catch {
+    const list = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed?.keys)
+        ? parsed.keys
+        : [];
+
+    return list
+      .filter(item => item && typeof item === 'object' && item.active !== false && item.key)
+      .map(item => String(item.key).trim())
+      .filter(Boolean);
+  } catch (err) {
+    console.error('keys.json okuma hatası:', err);
     return [];
   }
 }
