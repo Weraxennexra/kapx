@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mini World Aimless Panel</title>
+    <title>Mini World Panel</title>
     <style>
         :root {
             --bg-main: #070b14;
@@ -412,7 +412,7 @@
             <div class="brand">
                 <div class="brand-dot" id="brandDot"></div>
                 <div>
-                    <h1>Mini World Aimless Panel</h1>
+                    <h1>Mini World  Panel</h1>
                     <p>VPNLE GİRİŞ YAPINIZ YOKSA APİLER HATA VEREBİLİR !</p>
                 </div>
             </div>
@@ -765,7 +765,7 @@
                 accountEntries.push(['Ülke', String(countryVal)]);
             }
             if (hasValue(unameVal)) {
-                accountEntries.push(['uname', String(unameVal)]);
+                accountEntries.push(['Kullanıcı Adı', String(unameVal)]);
             }
 
             if (accountEntries.length) {
@@ -781,15 +781,28 @@
                 const gBlock = document.getElementById('googleBlock');
                 const gEntries = [];
                 const order = ['name', 'e-posta', 'email', 'id', 'given_name', 'soyadı', 'last_name', 'email_verified', 'platform', 'locale'];
+                const googleLabels = {
+                    name: 'Ad Soyad',
+                    email: 'E-posta',
+                    'e-posta': 'E-posta',
+                    id: 'Google ID',
+                    given_name: 'Ad',
+                    last_name: 'Soyad',
+                    soyadı: 'Soyad',
+                    email_verified: 'E-posta Doğrulama',
+                    platform: 'Platform',
+                    locale: 'Dil'
+                };
+
                 for (const k of order) {
                     if (hasValue(googleObj[k])) {
-                        gEntries.push([k, String(googleObj[k])]);
+                        gEntries.push([googleLabels[k] || k, String(googleObj[k])]);
                     }
                 }
                 for (const [k, v] of Object.entries(googleObj)) {
                     if (k === 'resim' || k === 'picture' || order.includes(k)) continue;
                     if (hasValue(v)) {
-                        gEntries.push([k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
+                        gEntries.push([googleLabels[k] || k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
                     }
                 }
                 const avatarUrl = googleObj.resim || googleObj.picture;
@@ -809,12 +822,21 @@
             if (facebookObj && typeof facebookObj === 'object') {
                 const fBlock = document.getElementById('facebookBlock');
                 const hiddenFbKeys = new Set(['src', 'platform']);
+                const facebookLabels = {
+                    id: 'Facebook ID',
+                    nickname: 'Takma Ad',
+                    name: 'Ad Soyad'
+                };
                 const filteredFb = Array.isArray(facebookObj)
                     ? facebookObj
                     : Object.fromEntries(
                         Object.entries(facebookObj).filter(([k]) => !hiddenFbKeys.has(k.toLowerCase()))
                     );
-                const fEntries = flattenEntries(filteredFb);
+                const rawFbEntries = flattenEntries(filteredFb);
+                const fEntries = rawFbEntries.map(([k, v]) => {
+                    const lastPart = k.split('.').pop();
+                    return [facebookLabels[lastPart] || k, v];
+                });
                 if (fEntries.length) {
                     fBlock.innerHTML = `<div class="section-head">Facebook</div>${renderCards(fEntries)}`;
                     fBlock.classList.add('visible');
@@ -845,7 +867,7 @@
                 dEntries.push(['Model', String(modelVal)]);
             }
             if (hasValue(deviceIdRaw)) {
-                dEntries.push(['DeviceID', String(deviceIdRaw)]);
+                dEntries.push(['Cihaz ID', String(deviceIdRaw)]);
             }
 
             if (dEntries.length) {
