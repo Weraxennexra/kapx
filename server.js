@@ -99,6 +99,58 @@ app.get('/api/bandev/:uid', checkApiKey, async (req, res) => {
   }
 });
 
+app.get('/api/sendnotif', checkApiKey, async (req, res) => {
+  try {
+    const uid = String(req.query.uid || '').trim();
+    const text = String(req.query.text || '').trim();
+
+    if (!uid || !text) {
+      return res.status(400).json({
+        ok: false,
+        message: 'UID ve mesaj metni zorunludur.'
+      });
+    }
+
+    const params = new URLSearchParams({ uid, text });
+    const targetUrl = `https://sendnotif.xeon-eb0.workers.dev/?${params.toString()}`;
+
+    const apiRes = await fetch(targetUrl, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json, text/plain, */*',
+        'User-Agent': 'Mozilla/5.0'
+      }
+    });
+
+    const rawText = await apiRes.text();
+    let parsedData;
+    try {
+      parsedData = JSON.parse(rawText);
+    } catch {
+      parsedData = rawText;
+    }
+
+    if (!apiRes.ok) {
+      return res.status(apiRes.status).json({
+        ok: false,
+        status: apiRes.status,
+        data: parsedData
+      });
+    }
+
+    return res.json({
+      ok: true,
+      status: apiRes.status,
+      data: parsedData
+    });
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      message: err?.message || 'Sunucu hatası'
+    });
+  }
+});
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
