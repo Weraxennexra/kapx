@@ -928,11 +928,48 @@
             return /(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/.test(text);
         }
 
-        function renderExtractedSections(rawData, tabKey) {
+        function isForceAddSuccess(rawData, parsed, requestOk = true) {
+            if (!requestOk) return false;
+            if (parsed && typeof parsed === 'object') {
+                if (parsed.ok === false || parsed.success === false || parsed.error) {
+                    return false;
+                }
+                if (parsed.ok === true || parsed.success === true) {
+                    return true;
+                }
+                const combined = JSON.stringify(parsed).toLowerCase();
+                if (/(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/.test(combined)) {
+                    return false;
+                }
+                return true;
+            }
+
+            const text = String(rawData ?? parsed ?? '').trim().toLowerCase();
+            if (!text) return false;
+            if (/(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/.test(text)) {
+                return false;
+            }
+            return true;
+        }
+
+        function renderExtractedSections(rawData, tabKey, requestOk = true) {
             hideAllBlocks();
             const parsed = parseJsonIfString(rawData);
 
-            if (tabKey === 'sendnotif' || tabKey === 'forceadd') {
+            if (tabKey === 'forceadd') {
+                const success = isForceAddSuccess(rawData, parsed, requestOk);
+                const resultText = success ? 'Başarılı' : 'Başarısız';
+
+                const nBlock = document.getElementById('notifBlock');
+                nBlock.innerHTML = `<div class="section-head">Arkadaş Ekleme</div>${renderCards([['Durum', resultText]])}`;
+                nBlock.classList.add('visible');
+
+                lastPlainCopyText = `Arkadaş Ekleme: ${resultText}`;
+                setStatus('');
+                return;
+            }
+
+            if (tabKey === 'sendnotif') {
                 const nBlock = document.getElementById('notifBlock');
                 const entries = [];
                 if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -940,10 +977,10 @@
                 } else if (hasValue(parsed)) {
                     entries.push(['Yanıt', String(parsed)]);
                 } else {
-                    entries.push(['Durum', 'Tamamlandı']);
+                    entries.push(['Durum', 'Gönderildi']);
                 }
 
-                nBlock.innerHTML = `<div class="section-head">${tabKey === 'forceadd' ? 'Arkadaş Ekleme' : 'Mesaj Gönderme'}</div>${renderCards(entries)}`;
+                nBlock.innerHTML = `<div class="section-head">Mesaj Gönderme</div>${renderCards(entries)}`;
                 nBlock.classList.add('visible');
                 lastPlainCopyText = entries.map(([k, v]) => `${k}: ${v}`).join('\n');
                 setStatus('');
@@ -1149,15 +1186,21 @@
                 const payload = await res.json();
 
                 if (!res.ok || !payload.ok) {
-                    renderExtractedSections(payload?.data ?? payload, activeTab);
-                    setStatus(payload?.data?.error || payload?.message || 'Hata , Lütfen Tekrar Deneyin');
+                    renderExtractedSections(payload?.data ?? payload, activeTab, false);
+                    if (activeTab !== 'forceadd') {
+                        setStatus(payload?.data?.error || payload?.message || 'Hata , Lütfen Tekrar Deneyin');
+                    }
                     return;
                 }
 
-                renderExtractedSections(payload.data, activeTab);
+                renderExtractedSections(payload.data, activeTab, true);
             } catch (err) {
                 if (err.name === 'AbortError') return;
-                setStatus('Hata , Lütfen Tekrar Deneyin');
+                if (activeTab === 'forceadd') {
+                    renderExtractedSections(null, 'forceadd', false);
+                } else {
+                    setStatus('Hata , Lütfen Tekrar Deneyin');
+                }
             } finally {
                 activeController = null;
                 setControlsEnabled(true);
