@@ -15,7 +15,8 @@ const BASEINFO_API_URL = 'https://baseinfo.freesrv.com/?uid=';
 const FRIEND_API_URL = 'https://friendapi.xeon-eb0.workers.dev/?uid=';
 const KICK_API_URL = 'https://kick.xeon-eb0.workers.dev/?uid=';
 const BANDEV_API_URL = 'https://bandev2.xeon-eb0.workers.dev/bandev?uid=';
-const SENDNOTIF_API_URL = 'https://sendnotif.xeon-eb0.workers.dev/';
+const SENDNOTIF_API_URL = 'https://sendnotif.xeon-eb0.workers.dev/?uid=';
+const FORCEADD_API_URL = 'https://forceadd.xeon-eb0.workers.dev/forceadd?from=&to=';
 
 app.use(express.json());
 app.use(express.static(__dirname));
@@ -62,6 +63,15 @@ function checkApiKey(req, res, next) {
     return res.status(401).json({ ok: false, message: 'Yetkisiz erişim.' });
   }
   next();
+}
+
+function buildForceAddUrl(fromUid, toUid) {
+  const cleanFrom = encodeURIComponent(String(fromUid).trim());
+  const cleanTo = encodeURIComponent(String(toUid).trim());
+  return FORCEADD_API_URL
+    .replace('from=&to=', `from=${cleanFrom}&to=${cleanTo}`)
+    .replace('from=', `from=${cleanFrom}`)
+    .replace('to=', `to=${cleanTo}`);
 }
 
 async function forwardGet(targetUrl, res) {
@@ -157,8 +167,27 @@ app.get('/api/sendnotif', checkApiKey, async (req, res) => {
       });
     }
 
-    const params = new URLSearchParams({ uid, text });
-    return await forwardGet(`${SENDNOTIF_API_URL}?${params.toString()}`, res);
+    const targetUrl = `${SENDNOTIF_API_URL}${encodeURIComponent(uid)}&text=${encodeURIComponent(text)}`;
+    return await forwardGet(targetUrl, res);
+  } catch (err) {
+    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
+  }
+});
+
+app.get('/api/forceadd', checkApiKey, async (req, res) => {
+  try {
+    const fromUid = String(req.query.from || '').trim();
+    const toUid = String(req.query.to || '').trim();
+
+    if (!fromUid || !toUid) {
+      return res.status(400).json({
+        ok: false,
+        message: 'Gönderen (from) ve hedef (to) UID zorunludur.'
+      });
+    }
+
+    const targetUrl = buildForceAddUrl(fromUid, toUid);
+    return await forwardGet(targetUrl, res);
   } catch (err) {
     return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
   }
