@@ -125,7 +125,7 @@
 
         .tabs {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(6, 1fr);
             gap: 10px;
             background: var(--bg-card);
             padding: 8px;
@@ -139,7 +139,7 @@
             border: 1px solid transparent;
             background: transparent;
             color: var(--muted);
-            padding: 12px 12px;
+            padding: 12px 10px;
             border-radius: 10px;
             font-size: 13px;
             font-weight: 600;
@@ -453,7 +453,7 @@
             z-index: 20;
         }
 
-        @media (max-width: 780px) {
+        @media (max-width: 900px) {
             .tabs {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -499,6 +499,7 @@
             <button class="tab-btn" data-tab="kick" onclick="switchTab('kick')">Oyuncuyu Oyundan Atma</button>
             <button class="tab-btn" data-tab="bandev" onclick="switchTab('bandev')">Cihaz Ban</button>
             <button class="tab-btn" data-tab="sendnotif" onclick="switchTab('sendnotif')">Mesaj Gönder</button>
+            <button class="tab-btn" data-tab="forceadd" onclick="switchTab('forceadd')">Arkadaş Ekleme</button>
         </div>
 
         <div class="panel locked" id="mainPanel">
@@ -510,6 +511,15 @@
             </div>
 
             <div class="search-row">
+                <input
+                    type="text"
+                    id="fromUidInput"
+                    class="uid-input"
+                    placeholder="Gönderen UID (From)..."
+                    style="display:none;"
+                    disabled
+                    onkeydown="if (event.key === 'Enter') runQuery()"
+                >
                 <input
                     type="text"
                     id="uidInput"
@@ -532,7 +542,7 @@
 
             <div class="coming-soon-banner">
                 <span class="coming-soon-dot"></span>
-                <span>Yakında İstediğiniz Kişiyi Arkadaş Ekleme Aracıda Gelicektir</span>
+                <span>UID Sorgu ve Cihaz Ban Geçici Olarak Bakımdadır.</span>
             </div>
 
             <div class="toolbar-row">
@@ -587,6 +597,13 @@
                 btnText: 'Mesaj Gönder',
                 accent: '#8b5cf6',
                 glow: 'rgba(139, 92, 246, 0.25)'
+            },
+            forceadd: {
+                title: 'Arkadaş Ekleme İşlemi',
+                desc: 'Gönderen ve Hedef UID ile arkadaş ekler.',
+                btnText: 'Ekle',
+                accent: '#06b6d4',
+                glow: 'rgba(6, 182, 212, 0.25)'
             }
         };
 
@@ -595,6 +612,73 @@
         let verifiedKey = sessionStorage.getItem('panel_key') || '';
         let isUnlocked = false;
         let lastPlainCopyText = '';
+
+        function applyAccent(accent, glow) {
+            document.documentElement.style.setProperty('--accent', accent);
+            document.documentElement.style.setProperty('--accent-glow', glow);
+        }
+
+        function setControlsEnabled(enabled) {
+            const canUse = Boolean(enabled && isUnlocked);
+            document.getElementById('fromUidInput').disabled = !canUse;
+            document.getElementById('uidInput').disabled = !canUse;
+            document.getElementById('msgInput').disabled = !canUse;
+            document.getElementById('actionBtn').disabled = !canUse;
+            document.getElementById('copyBtn').disabled = !canUse || !lastPlainCopyText;
+        }
+
+        function setLockedState(unlocked) {
+            isUnlocked = unlocked;
+            document.getElementById('tabsBar').classList.toggle('locked', !unlocked);
+            document.getElementById('mainPanel').classList.toggle('locked', !unlocked);
+            setControlsEnabled(unlocked);
+        }
+
+        async function verifyKey(silent = false) {
+            const key = document.getElementById('keyInput').value.trim();
+            if (!key) {
+                setLockedState(false);
+                if (!silent) setStatus('Lütfen key girin.');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key })
+                });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                    verifiedKey = key;
+                    sessionStorage.setItem('panel_key', key);
+                    setLockedState(true);
+                    setStatus('Giriş başarılı. UID Yazınız.');
+                } else {
+                    verifiedKey = '';
+                    sessionStorage.removeItem('panel_key');
+                    setLockedState(false);
+                    if (!silent) setStatus(data.message || 'Geçersiz key.');
+                }
+            } catch {
+                setLockedState(false);
+                if (!silent) setStatus('Doğrulama sırasında hata oluştu.');
+            }
+        }
+
+        function logoutKey() {
+            if (activeController) {
+                activeController.abort();
+                activeController = null;
+            }
+            verifiedKey = '';
+            sessionStorage.removeItem('panel_key');
+            document.getElementById('keyInput').value = '';
+            lastPlainCopyText = '';
+            hideAllBlocks();
+            setLockedState(false);
+            setStatus('Çıkış yapıldı. Key girin.');
+        }
 
         function hideAllBlocks() {
             for (const id of ['accountBlock', 'googleBlock', 'facebookBlock', 'deviceBlock', 'friendBlock', 'notifBlock']) {
@@ -848,7 +932,7 @@
             hideAllBlocks();
             const parsed = parseJsonIfString(rawData);
 
-            if (tabKey === 'sendnotif') {
+            if (tabKey === 'sendnotif' || tabKey === 'forceadd') {
                 const nBlock = document.getElementById('notifBlock');
                 const entries = [];
                 if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -856,10 +940,10 @@
                 } else if (hasValue(parsed)) {
                     entries.push(['Yanıt', String(parsed)]);
                 } else {
-                    entries.push(['Durum', 'Gönderildi']);
+                    entries.push(['Durum', 'Tamamlandı']);
                 }
 
-                nBlock.innerHTML = `<div class="section-head">Mesaj Gönderme</div>${renderCards(entries)}`;
+                nBlock.innerHTML = `<div class="section-head">${tabKey === 'forceadd' ? 'Arkadaş Ekleme' : 'Mesaj Gönderme'}</div>${renderCards(entries)}`;
                 nBlock.classList.add('visible');
                 lastPlainCopyText = entries.map(([k, v]) => `${k}: ${v}`).join('\n');
                 setStatus('');
@@ -945,292 +1029,160 @@
                 const avatar = hasValue(avatarUrl)
                     ? `<img class="account-avatar" src="${escapeHtml(String(avatarUrl))}" alt="resim" onerror="this.style.display='none'">`
                     : '';
-                gBlock.innerHTML = `<div class="section-head">Google</div><div class="profile-row">${avatar}<div class="fields-grid">${
-                    gEntries.map(([k, v]) => `<div class="field-card"><div class="field-label">${escapeHtml(k)}</div><div class="field-val">${escapeHtml(v)}</div></div>`).join('')
-                }</div></div>`;
+                gBlock.innerHTML = `<div class="section-head">Google</div><div class="profile-row">${avatar}${renderCards(gEntries)}</div>`;
                 gBlock.classList.add('visible');
-                gEntries.forEach(([k, v]) => copyLines.push(`google.${k}: ${v}`));
-                if (hasValue(avatarUrl)) copyLines.push(`google.resim: ${avatarUrl}`);
+                gEntries.forEach(([k, v]) => copyLines.push(`Google ${k}: ${v}`));
             }
 
-            const facebookRaw = findFieldDeep(parsed, 'facebook');
-            const facebookObj = parseJsonIfString(facebookRaw);
-            if (facebookObj && typeof facebookObj === 'object') {
-                const fBlock = document.getElementById('facebookBlock');
-                const hiddenFbKeys = new Set(['src', 'platform']);
-                const facebookLabels = {
-                    id: 'Facebook ID',
-                    nickname: 'Ad Soyad',
-                    name: 'Ad Soyad'
-                };
-                const filteredFb = Array.isArray(facebookObj)
-                    ? facebookObj
-                    : Object.fromEntries(
-                        Object.entries(facebookObj).filter(([k]) => !hiddenFbKeys.has(k.toLowerCase()))
-                    );
-                const rawFbEntries = flattenEntries(filteredFb);
-                const fEntries = rawFbEntries.map(([k, v]) => {
-                    const lastPart = k.split('.').pop();
-                    return [facebookLabels[lastPart] || k, v];
-                });
-                if (fEntries.length) {
-                    fBlock.innerHTML = `<div class="section-head">Facebook</div>${renderCards(fEntries)}`;
-                    fBlock.classList.add('visible');
-                    fEntries.forEach(([k, v]) => copyLines.push(`facebook.${k}: ${v}`));
-                }
+            const fbRaw = findFieldDeep(parsed, 'facebook');
+            const fbObj = parseJsonIfString(fbRaw);
+            if (fbObj && typeof fbObj === 'object') {
+                const fbBlock = document.getElementById('facebookBlock');
+                const fbEntries = flattenEntries(fbObj);
+                fbBlock.innerHTML = `<div class="section-head">Facebook</div>${renderCards(fbEntries)}`;
+                fbBlock.classList.add('visible');
+                fbEntries.forEach(([k, v]) => copyLines.push(`Facebook ${k}: ${v}`));
             }
 
-            const deviceModelRaw =
-                findFieldDeep(parsed, 'DeviceModel') ??
-                findFieldDeep(parsed, 'CihazModeli') ??
-                findFieldDeep(parsed, 'cihazmodeli') ??
-                findFieldDeep(parsed, 'device');
-            const deviceIdRaw =
-                findFieldDeep(parsed, 'DeviceID') ??
-                findFieldDeep(parsed, 'deviceId') ??
-                findFieldDeep(parsed, 'device_id');
-
-            let parsedDevice = parseJsonIfString(deviceModelRaw);
-            let modelVal = '';
-            if (parsedDevice && typeof parsedDevice === 'object' && !Array.isArray(parsedDevice)) {
-                modelVal = parsedDevice.Model ?? parsedDevice.model ?? '';
-            } else if (hasValue(parsedDevice)) {
-                modelVal = String(parsedDevice);
-            }
-
-            const dEntries = [];
-            if (hasValue(modelVal)) {
-                dEntries.push(['Model', String(modelVal)]);
-            }
-            if (hasValue(deviceIdRaw)) {
-                dEntries.push(['Cihaz ID', String(deviceIdRaw)]);
-            }
-
-            if (dEntries.length) {
+            const deviceRaw = findFieldDeep(parsed, 'device') ?? findFieldDeep(parsed, 'cihaz');
+            const deviceObj = parseJsonIfString(deviceRaw);
+            if (deviceObj && typeof deviceObj === 'object') {
                 const dBlock = document.getElementById('deviceBlock');
-                dBlock.innerHTML = `<div class="section-head">Device</div>${renderCards(dEntries)}`;
+                const dEntries = flattenEntries(deviceObj);
+                dBlock.innerHTML = `<div class="section-head">Cihaz</div>${renderCards(dEntries)}`;
                 dBlock.classList.add('visible');
-                dEntries.forEach(([k, v]) => copyLines.push(`Device.${k}: ${v}`));
+                dEntries.forEach(([k, v]) => copyLines.push(`Cihaz ${k}: ${v}`));
             }
 
             lastPlainCopyText = copyLines.join('\n');
-
-            if (copyLines.length) {
-                setStatus('');
-            } else {
-                setStatus('Hata , Lütfen Tekrar Deneyin');
-            }
-        }
-
-        function setPanelLock(unlocked) {
-            isUnlocked = unlocked;
-            document.getElementById('tabsBar').classList.toggle('locked', !unlocked);
-            document.getElementById('mainPanel').classList.toggle('locked', !unlocked);
-            document.getElementById('uidInput').disabled = !unlocked;
-            document.getElementById('msgInput').disabled = !unlocked;
-            document.getElementById('actionBtn').disabled = !unlocked;
-            document.getElementById('copyBtn').disabled = !unlocked;
-        }
-
-        async function verifyKey(presetKey = null) {
-            const inputEl = document.getElementById('keyInput');
-            const keyVal = (presetKey !== null ? presetKey : inputEl.value).trim();
-
-            if (!keyVal) {
-                setPanelLock(false);
-                return;
-            }
-
-            try {
-                const res = await fetch('/api/auth/verify', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ key: keyVal })
-                });
-                const data = await res.json();
-
-                if (res.ok && data.ok) {
-                    verifiedKey = keyVal;
-                    sessionStorage.setItem('panel_key', verifiedKey);
-                    setPanelLock(true);
-                    document.getElementById('uidInput').focus();
-                } else {
-                    verifiedKey = '';
-                    sessionStorage.removeItem('panel_key');
-                    setPanelLock(false);
-                    alert(data.message || 'Geçersiz key.');
-                }
-            } catch {
-                setPanelLock(false);
-                alert('Key doğrulanırken hata oluştu.');
-            }
-        }
-
-        function logoutKey() {
-            if (activeController) {
-                activeController.abort();
-                activeController = null;
-            }
-            verifiedKey = '';
-            sessionStorage.removeItem('panel_key');
-            document.getElementById('keyInput').value = '';
-            document.getElementById('uidInput').value = '';
-            document.getElementById('msgInput').value = '';
-            hideAllBlocks();
-            setPanelLock(false);
-            setStatus('UID Yazınız.');
+            setStatus('');
         }
 
         function switchTab(tabKey) {
-            if (!isUnlocked || !TAB_CONFIG[tabKey]) return;
-
+            if (!isUnlocked) return;
             if (activeController) {
                 activeController.abort();
                 activeController = null;
             }
-
             activeTab = tabKey;
-            const cfg = TAB_CONFIG[tabKey];
-
-            document.documentElement.style.setProperty('--accent', cfg.accent);
-            document.documentElement.style.setProperty('--accent-glow', cfg.glow);
 
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === tabKey);
             });
 
+            const cfg = TAB_CONFIG[tabKey];
             document.getElementById('modeTitle').textContent = cfg.title;
             document.getElementById('modeDesc').textContent = cfg.desc;
-            document.getElementById('actionBtn').disabled = false;
             document.getElementById('actionBtn').textContent = cfg.btnText;
-            document.getElementById('msgRow').classList.toggle('visible', tabKey === 'sendnotif');
+            applyAccent(cfg.accent, cfg.glow);
 
-            hideAllBlocks();
+            const fromUidInput = document.getElementById('fromUidInput');
+            const uidInput = document.getElementById('uidInput');
+            const msgRow = document.getElementById('msgRow');
+
+            fromUidInput.style.display = tabKey === 'forceadd' ? 'block' : 'none';
+            msgRow.classList.toggle('visible', tabKey === 'sendnotif');
+
+            if (tabKey === 'forceadd') {
+                uidInput.placeholder = 'Hedef UID (To) girin...';
+            } else {
+                uidInput.placeholder = 'UID girin ve Enter\'a basın...';
+            }
+
             lastPlainCopyText = '';
-            setStatus(tabKey === 'sendnotif'
-                ? 'UID ve mesaj metnini yazıp gönderin.'
-                : `${cfg.title} seçildi. Bir UID girin.`);
+            hideAllBlocks();
+            setControlsEnabled(true);
+            setStatus(tabKey === 'forceadd' ? 'Gönderen ve Hedef UID yazınız.' : 'UID Yazınız.');
         }
 
         async function runQuery() {
-            if (!isUnlocked || !verifiedKey) {
-                setPanelLock(false);
+            if (!isUnlocked) {
+                setStatus('Önce geçerli bir key ile giriş yapın.');
                 return;
             }
 
-            const uidInput = document.getElementById('uidInput');
-            const msgInput = document.getElementById('msgInput');
-            const uid = uidInput.value.trim();
-            const textMsg = msgInput.value.trim();
+            const uid = document.getElementById('uidInput').value.trim();
+            const fromUid = document.getElementById('fromUidInput').value.trim();
+            const msg = document.getElementById('msgInput').value.trim();
 
-            if (!uid) {
-                hideAllBlocks();
-                setStatus('Lütfen geçerli bir UID girin.');
-                uidInput.focus();
+            if (activeTab === 'forceadd') {
+                if (!fromUid || !uid) {
+                    setStatus('Lütfen Gönderen ve Hedef UID yazınız.');
+                    return;
+                }
+            } else if (!uid) {
+                setStatus('Lütfen geçerli bir UID yazınız.');
                 return;
             }
 
-            if (activeTab === 'sendnotif' && !textMsg) {
-                hideAllBlocks();
-                setStatus('Lütfen gönderilecek mesajı yazın.');
-                msgInput.focus();
+            if (activeTab === 'sendnotif' && !msg) {
+                setStatus('Lütfen gönderilecek mesajı yazınız.');
                 return;
             }
 
             if (activeController) {
                 activeController.abort();
             }
-            const controller = new AbortController();
-            activeController = controller;
+            activeController = new AbortController();
 
-            const currentRequestTab = activeTab;
-            const btn = document.getElementById('actionBtn');
-
-            hideAllBlocks();
             lastPlainCopyText = '';
-            btn.disabled = true;
-            btn.textContent = 'İstek Atılıyor...';
-            setStatus('');
+            setControlsEnabled(false);
+            hideAllBlocks();
+            setStatus('İstek gönderiliyor...');
 
             try {
-                const requestUrl = currentRequestTab === 'sendnotif'
-                    ? `/api/sendnotif?uid=${encodeURIComponent(uid)}&text=${encodeURIComponent(textMsg)}`
-                    : `/api/${encodeURIComponent(currentRequestTab)}/${encodeURIComponent(uid)}`;
+                let url = '';
+                if (activeTab === 'sendnotif') {
+                    const params = new URLSearchParams({ uid, text: msg });
+                    url = `/api/sendnotif?${params.toString()}`;
+                } else if (activeTab === 'forceadd') {
+                    const params = new URLSearchParams({ from: fromUid, to: uid });
+                    url = `/api/forceadd?${params.toString()}`;
+                } else {
+                    url = `/api/${activeTab}/${encodeURIComponent(uid)}`;
+                }
 
-                const res = await fetch(requestUrl, {
-                    method: 'GET',
-                    headers: {
-                        'Accept': 'application/json, text/plain, */*',
-                        'x-api-key': verifiedKey
-                    },
-                    signal: controller.signal
+                const res = await fetch(url, {
+                    signal: activeController.signal,
+                    headers: { 'x-api-key': verifiedKey }
                 });
+                const payload = await res.json();
 
-                if (res.status === 401) {
-                    logoutKey();
-                    alert('Key geçersiz veya oturum sonlandı.');
+                if (!res.ok || !payload.ok) {
+                    renderExtractedSections(payload?.data ?? payload, activeTab);
+                    setStatus(payload?.data?.error || payload?.message || 'Hata , Lütfen Tekrar Deneyin');
                     return;
                 }
 
-                const rawText = await res.text();
-                let payload;
-                try {
-                    payload = JSON.parse(rawText);
-                } catch {
-                    payload = { ok: res.ok, status: res.status, data: rawText };
-                }
-
-                if (controller.signal.aborted || activeTab !== currentRequestTab) return;
-
-                const rawInner = payload.data !== undefined ? payload.data : payload;
-                const displayData = (!res.ok && currentRequestTab === 'bandev')
-                    ? { ok: false, data: rawInner }
-                    : rawInner;
-                renderExtractedSections(displayData, currentRequestTab);
+                renderExtractedSections(payload.data, activeTab);
             } catch (err) {
                 if (err.name === 'AbortError') return;
-                if (activeTab !== currentRequestTab) return;
-
-                hideAllBlocks();
-                lastPlainCopyText = '';
                 setStatus('Hata , Lütfen Tekrar Deneyin');
             } finally {
-                if (activeController === controller) {
-                    activeController = null;
-                }
-                if (activeTab === currentRequestTab && isUnlocked) {
-                    btn.disabled = false;
-                    btn.textContent = TAB_CONFIG[currentRequestTab].btnText;
-                }
+                activeController = null;
+                setControlsEnabled(true);
             }
         }
 
         async function copyResult() {
-            if (!isUnlocked) return;
-            const text = lastPlainCopyText || '';
-            if (!text) return;
-            const copyBtn = document.getElementById('copyBtn');
+            if (!lastPlainCopyText) return;
             try {
-                await navigator.clipboard.writeText(text);
+                await navigator.clipboard.writeText(lastPlainCopyText);
+                const btn = document.getElementById('copyBtn');
+                const oldText = btn.textContent;
+                btn.textContent = 'Kopyalandı';
+                setTimeout(() => { btn.textContent = oldText; }, 1200);
             } catch {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
+                setStatus('Kopyalama başarısız oldu.');
             }
-            const oldText = copyBtn.textContent;
-            copyBtn.textContent = 'Kopyalandı!';
-            setTimeout(() => { copyBtn.textContent = oldText; }, 1200);
         }
 
-        setPanelLock(false);
+        applyAccent(TAB_CONFIG.baseinfo.accent, TAB_CONFIG.baseinfo.glow);
         if (verifiedKey) {
             document.getElementById('keyInput').value = verifiedKey;
-            verifyKey(verifiedKey);
+            verifyKey(true);
+        } else {
+            setLockedState(false);
         }
     </script>
 </body>
