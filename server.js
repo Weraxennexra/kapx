@@ -10,7 +10,6 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const KEYS_PATH = path.join(__dirname, 'keys.json');
 
-// Çalışan endpoint adresleri
 const BASEINFO_API_URL = 'https://baseinfo.freesrv.com/?uid=';
 const FRIEND_API_URL = 'https://friendapi.xeon-eb0.workers.dev/?uid=';
 const KICK_API_URL = 'https://kick.xeon-eb0.workers.dev/?uid=';
@@ -68,10 +67,7 @@ function checkApiKey(req, res, next) {
 function buildForceAddUrl(fromUid, toUid) {
   const cleanFrom = encodeURIComponent(String(fromUid).trim());
   const cleanTo = encodeURIComponent(String(toUid).trim());
-  return FORCEADD_API_URL
-    .replace('from=&to=', `from=${cleanFrom}&to=${cleanTo}`)
-    .replace('from=', `from=${cleanFrom}`)
-    .replace('to=', `to=${cleanTo}`);
+  return `${FORCEADD_API_URL.replace('from=&to=', `from=${cleanFrom}&to=${cleanTo}`)}`;
 }
 
 async function forwardGet(targetUrl, res) {
@@ -92,8 +88,12 @@ async function forwardGet(targetUrl, res) {
     parsedData = rawText;
   }
 
-  if (!apiRes.ok) {
-    return res.status(apiRes.status).json({
+  const upstreamOk =
+    apiRes.ok &&
+    !(parsedData && typeof parsedData === 'object' && parsedData.ok === false);
+
+  if (!upstreamOk) {
+    return res.status(apiRes.ok ? 400 : apiRes.status).json({
       ok: false,
       status: apiRes.status,
       data: parsedData
@@ -115,7 +115,7 @@ app.get('/api/baseinfo/:uid', checkApiKey, async (req, res) => {
     }
     return await forwardGet(`${BASEINFO_API_URL}${uid}`, res);
   } catch (err) {
-    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
+    return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
   }
 });
 
@@ -127,7 +127,7 @@ app.get('/api/friend/:uid', checkApiKey, async (req, res) => {
     }
     return await forwardGet(`${FRIEND_API_URL}${uid}`, res);
   } catch (err) {
-    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
+    return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
   }
 });
 
@@ -139,7 +139,7 @@ app.get('/api/kick/:uid', checkApiKey, async (req, res) => {
     }
     return await forwardGet(`${KICK_API_URL}${uid}`, res);
   } catch (err) {
-    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
+    return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
   }
 });
 
@@ -151,7 +151,7 @@ app.get('/api/bandev/:uid', checkApiKey, async (req, res) => {
     }
     return await forwardGet(`${BANDEV_API_URL}${uid}`, res);
   } catch (err) {
-    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
+    return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
   }
 });
 
@@ -170,7 +170,7 @@ app.get('/api/sendnotif', checkApiKey, async (req, res) => {
     const targetUrl = `${SENDNOTIF_API_URL}${encodeURIComponent(uid)}&text=${encodeURIComponent(text)}`;
     return await forwardGet(targetUrl, res);
   } catch (err) {
-    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
+    return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
   }
 });
 
@@ -189,7 +189,7 @@ app.get('/api/forceadd', checkApiKey, async (req, res) => {
     const targetUrl = buildForceAddUrl(fromUid, toUid);
     return await forwardGet(targetUrl, res);
   } catch (err) {
-    return res.status(500).json({ ok: false, message: err?.message || 'Sunucu hatası' });
+    return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
   }
 });
 
