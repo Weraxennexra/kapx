@@ -832,7 +832,7 @@
             let accountCountry = '';
             let restBody = body;
 
-            const accountMatch = body.match(/^ACCOUNT\s*:\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*(.+?)(?=\s+-+\s+|\s+\d{6,}\s+|$)/i);
+            const accountMatch = body.match(/^ACCOUNT\s*:\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*(.+?)(?=\s+-+\s+\d{6,12}\b|\s+\d{6,12}\s+|$)/i);
             if (accountMatch) {
                 accountUid = accountMatch[1].trim();
                 accountName = accountMatch[2].trim();
@@ -844,27 +844,30 @@
                 restBody = body.slice(accountMatch[0].length).trim();
             }
 
-            const dashChunks = restBody
-                .split(/\s+-\s+/)
-                .map(s => s.replace(/^-+|-+$/g, '').trim())
-                .filter(Boolean);
-
+            const uidMatches = [...restBody.matchAll(/(?:^|\s+-+\s+|\s+)(\d{6,12})(?=\s+\S)/g)];
             const entries = [];
-            for (const chunk of dashChunks) {
-                if (/^total\s+\d+/i.test(chunk)) continue;
 
-                const uidStarts = [...chunk.matchAll(/(?:^|\s+)(\d{6,12})(?=\s+)/g)];
-                if (uidStarts.length <= 1) {
-                    entries.push(chunk.trim());
-                } else {
-                    for (let i = 0; i < uidStarts.length; i++) {
-                        const startIdx = uidStarts[i].index + uidStarts[i][0].length - uidStarts[i][1].length;
-                        const endIdx = i + 1 < uidStarts.length
-                            ? uidStarts[i + 1].index
-                            : chunk.length;
-                        const piece = chunk.slice(startIdx, endIdx).trim();
-                        if (piece) entries.push(piece);
-                    }
+            if (uidMatches.length > 0) {
+                for (let i = 0; i < uidMatches.length; i++) {
+                    const match = uidMatches[i];
+                    const uid = match[1];
+                    const uidStart = match.index + match[0].lastIndexOf(uid);
+                    const contentStart = uidStart + uid.length;
+                    const nextStart = i + 1 < uidMatches.length
+                        ? uidMatches[i + 1].index + uidMatches[i + 1][0].lastIndexOf(uidMatches[i + 1][1])
+                        : restBody.length;
+                    const piece = restBody.slice(contentStart, nextStart).replace(/^\s+|\s+-\s*$/g, '').trim();
+                    if (!piece || /^total\s+\d+/i.test(piece)) continue;
+                    entries.push(`${uid} ${piece}`);
+                }
+            } else {
+                const dashChunks = restBody
+                    .split(/\s+-\s+/)
+                    .map(s => s.replace(/^-+|-+$/g, '').trim())
+                    .filter(Boolean);
+                for (const chunk of dashChunks) {
+                    if (/^total\s+\d+/i.test(chunk)) continue;
+                    entries.push(chunk);
                 }
             }
 
@@ -897,10 +900,12 @@
                 rest = rest.slice(0, stMatch.index).trim();
             }
 
-            const countryMatch = rest.match(/(?:\s+|\b)([A-Z]{2})\s*$/);
-            if (countryMatch) {
-                countryPart = countryMatch[1].trim();
-                rest = rest.slice(0, countryMatch.index).trim();
+            if (statusPart) {
+                const countryMatch = rest.match(/(?:\s+|\b)([A-Z]{2})\s*$/);
+                if (countryMatch) {
+                    countryPart = countryMatch[1].trim();
+                    rest = rest.slice(0, countryMatch.index).trim();
+                }
             }
 
             rest = rest.replace(/[\s|]+$/g, '').trim();
