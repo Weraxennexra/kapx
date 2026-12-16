@@ -359,13 +359,14 @@
         .profile-row {
             display: flex;
             gap: 14px;
-            align-items: flex-start;
-            flex-wrap: wrap;
+            align-items: center;
+            flex-wrap: nowrap;
         }
 
         .profile-row .extracted-list {
             flex: 1;
-            min-width: 240px;
+            min-width: 0;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         }
 
         .account-avatar {
@@ -479,6 +480,9 @@
             }
             .action-btn {
                 padding: 13px;
+            }
+            .profile-row {
+                flex-wrap: wrap;
             }
             .corner-credit {
                 font-size: 14px;
@@ -671,7 +675,7 @@
                     verifiedKey = key;
                     sessionStorage.setItem('panel_key', key);
                     setLockedState(true);
-                    setStatus('Giriş başarılı. UID Yazınız.');
+                    setStatus('UID Yazınız.');
                 } else {
                     verifiedKey = '';
                     sessionStorage.removeItem('panel_key');
