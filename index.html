@@ -312,6 +312,7 @@
         .status-note {
             color: var(--muted);
             font-size: 13px;
+            word-break: break-word;
         }
 
         .copy-btn {
@@ -660,7 +661,7 @@
             const key = document.getElementById('keyInput').value.trim();
             if (!key) {
                 setLockedState(false);
-                if (!silent) setStatus('Lütfen key girin.');
+                if (!silent) setStatus('Başarısız');
                 return;
             }
 
@@ -680,11 +681,11 @@
                     verifiedKey = '';
                     sessionStorage.removeItem('panel_key');
                     setLockedState(false);
-                    if (!silent) setStatus(data.message || 'Geçersiz key.');
+                    if (!silent) setStatus('Başarısız');
                 }
             } catch {
                 setLockedState(false);
-                if (!silent) setStatus('Doğrulama sırasında hata oluştu.');
+                if (!silent) setStatus('Başarısız');
             }
         }
 
@@ -699,7 +700,7 @@
             lastPlainCopyText = '';
             hideAllBlocks();
             setLockedState(false);
-            setStatus('Çıkış yapıldı. Key girin.');
+            setStatus('UID Yazınız.');
         }
 
         function hideAllBlocks() {
@@ -712,6 +713,14 @@
 
         function setStatus(text) {
             document.getElementById('statusMsg').textContent = text;
+        }
+
+        function renderStatusCard(headText, statusText) {
+            const nBlock = document.getElementById('notifBlock');
+            nBlock.innerHTML = `<div class="section-head">${escapeHtml(headText)}</div>${renderCards([['Durum', statusText]])}`;
+            nBlock.classList.add('visible');
+            lastPlainCopyText = `${headText}: ${statusText}`;
+            setStatus('');
         }
 
         function escapeHtml(str) {
@@ -902,8 +911,7 @@
             const { accountUid, accountCountry, entries } = splitFriendStream(text);
 
             if (!accountUid && !accountCountry && !entries.length) {
-                lastPlainCopyText = '';
-                setStatus('Hata , Lütfen Tekrar Deneyin');
+                renderStatusCard('Arkadaş Listesi', 'Başarısız');
                 return;
             }
 
@@ -989,26 +997,23 @@
 
             if (tabKey === 'forceadd') {
                 const success = isForceAddSuccess(rawData, parsed, requestOk);
-                const resultText = success ? 'Başarılı' : 'Başarısız';
-
-                const nBlock = document.getElementById('notifBlock');
-                nBlock.innerHTML = `<div class="section-head">Arkadaş Ekleme</div>${renderCards([['Durum', resultText]])}`;
-                nBlock.classList.add('visible');
-
-                lastPlainCopyText = `Arkadaş Ekleme: ${resultText}`;
-                setStatus('');
+                renderStatusCard('Arkadaş Ekleme', success ? 'Başarılı' : 'Başarısız');
                 return;
             }
 
             if (tabKey === 'sendnotif') {
+                if (!requestOk || isHtmlErrorPage(rawData) || isHtmlErrorPage(parsed)) {
+                    renderStatusCard('Mesaj Gönderme', 'Başarısız');
+                    return;
+                }
                 const nBlock = document.getElementById('notifBlock');
                 const entries = [];
                 if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
                     flattenEntries(parsed).forEach(([k, v]) => entries.push([k, v]));
-                } else if (hasValue(parsed) && !isHtmlErrorPage(parsed)) {
+                } else if (hasValue(parsed)) {
                     entries.push(['Yanıt', String(parsed)]);
                 } else {
-                    entries.push(['Durum', 'Gönderildi']);
+                    entries.push(['Durum', 'Başarılı']);
                 }
 
                 nBlock.innerHTML = `<div class="section-head">Mesaj Gönderme</div>${renderCards(entries)}`;
@@ -1019,7 +1024,7 @@
             }
 
             if (tabKey === 'bandev') {
-                const failed = isBanFailed(rawData, parsed);
+                const failed = !requestOk || isBanFailed(rawData, parsed);
                 const resultText = failed ? 'Başarısız' : 'Başarılı';
 
                 const bBlock = document.getElementById('deviceBlock');
@@ -1032,18 +1037,25 @@
             }
 
             if (tabKey === 'friend' && typeof parsed === 'string') {
+                if (!requestOk) {
+                    renderStatusCard('Arkadaş Listesi', 'Başarısız');
+                    return;
+                }
                 renderFriendText(parsed);
                 return;
             }
 
-            if (isHtmlErrorPage(rawData) || isHtmlErrorPage(parsed)) {
-                lastPlainCopyText = '';
-                setStatus('API servisi şu an yanıt vermiyor (502). Lütfen tekrar deneyin.');
+            if (!requestOk || isHtmlErrorPage(rawData) || isHtmlErrorPage(parsed)) {
+                renderStatusCard(TAB_CONFIG[tabKey]?.title || 'Sonuç', 'Başarısız');
                 return;
             }
 
             if (!parsed || typeof parsed !== 'object') {
-                const text = hasValue(parsed) ? String(parsed) : 'Hata , Lütfen Tekrar Deneyin';
+                if (!hasValue(parsed)) {
+                    renderStatusCard(TAB_CONFIG[tabKey]?.title || 'Sonuç', 'Başarısız');
+                    return;
+                }
+                const text = String(parsed);
                 lastPlainCopyText = text;
                 setStatus(text);
                 return;
@@ -1130,6 +1142,21 @@
                 dEntries.forEach(([k, v]) => copyLines.push(`Cihaz ${k}: ${v}`));
             }
 
+            if (!copyLines.length && Object.keys(parsed).length) {
+                const fallbackEntries = flattenEntries(parsed);
+                if (fallbackEntries.length) {
+                    const nBlock = document.getElementById('notifBlock');
+                    nBlock.innerHTML = `<div class="section-head">Sonuç</div>${renderCards(fallbackEntries)}`;
+                    nBlock.classList.add('visible');
+                    fallbackEntries.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
+                }
+            }
+
+            if (!copyLines.length) {
+                renderStatusCard(TAB_CONFIG[tabKey]?.title || 'Sonuç', 'Başarısız');
+                return;
+            }
+
             lastPlainCopyText = copyLines.join('\n');
             setStatus('');
         }
@@ -1168,12 +1195,12 @@
             lastPlainCopyText = '';
             hideAllBlocks();
             setControlsEnabled(true);
-            setStatus(tabKey === 'forceadd' ? 'Gönderen ve Hedef UID yazınız.' : 'UID Yazınız.');
+            setStatus('UID Yazınız.');
         }
 
         async function runQuery() {
             if (!isUnlocked) {
-                setStatus('Önce geçerli bir key ile giriş yapın.');
+                setStatus('Başarısız');
                 return;
             }
 
@@ -1183,16 +1210,16 @@
 
             if (activeTab === 'forceadd') {
                 if (!fromUid || !uid) {
-                    setStatus('Lütfen Gönderen ve Hedef UID yazınız.');
+                    setStatus('Başarısız');
                     return;
                 }
             } else if (!uid) {
-                setStatus('Lütfen geçerli bir UID yazınız.');
+                setStatus('Başarısız');
                 return;
             }
 
             if (activeTab === 'sendnotif' && !msg) {
-                setStatus('Lütfen gönderilecek mesajı yazınız.');
+                setStatus('Başarısız');
                 return;
             }
 
@@ -1204,7 +1231,7 @@
             lastPlainCopyText = '';
             setControlsEnabled(false);
             hideAllBlocks();
-            setStatus('İstek gönderiliyor...');
+            setStatus('UID Yazınız.');
 
             try {
                 let url = '';
@@ -1226,25 +1253,13 @@
 
                 if (!res.ok || !payload.ok) {
                     renderExtractedSections(payload?.data ?? payload, activeTab, false);
-                    if (activeTab !== 'forceadd') {
-                        const errRaw = payload?.data?.error ?? payload?.data ?? payload?.message;
-                        if (isHtmlErrorPage(errRaw)) {
-                            setStatus('API servisi şu an yanıt vermiyor (502). Lütfen tekrar deneyin.');
-                        } else {
-                            setStatus(errRaw || 'Hata , Lütfen Tekrar Deneyin');
-                        }
-                    }
                     return;
                 }
 
                 renderExtractedSections(payload.data, activeTab, true);
             } catch (err) {
                 if (err.name === 'AbortError') return;
-                if (activeTab === 'forceadd') {
-                    renderExtractedSections(null, 'forceadd', false);
-                } else {
-                    setStatus('Hata , Lütfen Tekrar Deneyin');
-                }
+                renderExtractedSections(null, activeTab, false);
             } finally {
                 activeController = null;
                 setControlsEnabled(true);
@@ -1257,10 +1272,10 @@
                 await navigator.clipboard.writeText(lastPlainCopyText);
                 const btn = document.getElementById('copyBtn');
                 const oldText = btn.textContent;
-                btn.textContent = 'Kopyalandı';
+                btn.textContent = 'Başarılı';
                 setTimeout(() => { btn.textContent = oldText; }, 1200);
             } catch {
-                setStatus('Kopyalama başarısız oldu.');
+                setStatus('Başarısız');
             }
         }
 
