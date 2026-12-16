@@ -359,8 +359,13 @@
         .profile-row {
             display: flex;
             gap: 14px;
-            align-items: center;
+            align-items: flex-start;
             flex-wrap: wrap;
+        }
+
+        .profile-row .extracted-list {
+            flex: 1;
+            min-width: 240px;
         }
 
         .account-avatar {
@@ -448,7 +453,7 @@
 
         .extracted-list {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
             gap: 10px;
         }
 
@@ -555,7 +560,7 @@
 
             <div class="coming-soon-banner">
                 <span class="coming-soon-dot"></span>
-                <span>Cihaz Ban Geçici Olarak Bakımdadır.</span>
+                <span>UID Sorgu ve Cihaz Ban Geçici Olarak Bakımdadır.</span>
             </div>
 
             <div class="toolbar-row">
@@ -726,6 +731,15 @@
             } catch {
                 return val;
             }
+        }
+
+        function isHtmlErrorPage(val) {
+            const text = typeof val === 'string'
+                ? val
+                : val && typeof val === 'object'
+                    ? JSON.stringify(val)
+                    : String(val ?? '');
+            return /<!doctype\s+html|<html[\s>]|<head[\s>]|<style[\s>]|<body[\s>]|web\s+server\s+offline|subdomain\s+proxy\s+502/i.test(text);
         }
 
         function findFieldDeep(node, keyName) {
@@ -987,7 +1001,7 @@
                 const entries = [];
                 if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
                     flattenEntries(parsed).forEach(([k, v]) => entries.push([k, v]));
-                } else if (hasValue(parsed)) {
+                } else if (hasValue(parsed) && !isHtmlErrorPage(parsed)) {
                     entries.push(['Yanıt', String(parsed)]);
                 } else {
                     entries.push(['Durum', 'Gönderildi']);
@@ -1015,6 +1029,12 @@
 
             if (tabKey === 'friend' && typeof parsed === 'string') {
                 renderFriendText(parsed);
+                return;
+            }
+
+            if (isHtmlErrorPage(rawData) || isHtmlErrorPage(parsed)) {
+                lastPlainCopyText = '';
+                setStatus('API servisi şu an yanıt vermiyor (502). Lütfen tekrar deneyin.');
                 return;
             }
 
@@ -1050,13 +1070,13 @@
             if (googleObj && typeof googleObj === 'object') {
                 const gBlock = document.getElementById('googleBlock');
                 const gEntries = [];
-                const order = ['name', 'e-posta', 'email', 'id', 'given_name', 'soyadı', 'last_name', 'email_verified', 'platform', 'locale'];
+                const seenKeys = new Set(['resim', 'picture', 'given_name']);
+                const order = ['name', 'e-posta', 'email', 'id', 'soyadı', 'last_name', 'email_verified', 'platform', 'locale'];
                 const googleLabels = {
                     name: 'Ad',
                     email: 'E-posta',
                     'e-posta': 'E-posta',
                     id: 'Google ID',
-                    given_name: 'Ad',
                     last_name: 'Soyad',
                     soyadı: 'Soyad',
                     email_verified: 'E-posta Doğrulama',
@@ -1067,12 +1087,14 @@
                 for (const k of order) {
                     if (hasValue(googleObj[k])) {
                         gEntries.push([googleLabels[k] || k, String(googleObj[k])]);
+                        seenKeys.add(k);
                     }
                 }
                 for (const [k, v] of Object.entries(googleObj)) {
-                    if (k === 'resim' || k === 'picture' || order.includes(k)) continue;
+                    if (seenKeys.has(k)) continue;
                     if (hasValue(v)) {
                         gEntries.push([googleLabels[k] || k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
+                        seenKeys.add(k);
                     }
                 }
                 const avatarUrl = googleObj.resim || googleObj.picture;
@@ -1201,7 +1223,12 @@
                 if (!res.ok || !payload.ok) {
                     renderExtractedSections(payload?.data ?? payload, activeTab, false);
                     if (activeTab !== 'forceadd') {
-                        setStatus(payload?.data?.error || payload?.message || 'Hata , Lütfen Tekrar Deneyin');
+                        const errRaw = payload?.data?.error ?? payload?.data ?? payload?.message;
+                        if (isHtmlErrorPage(errRaw)) {
+                            setStatus('API servisi şu an yanıt vermiyor (502). Lütfen tekrar deneyin.');
+                        } else {
+                            setStatus(errRaw || 'Hata , Lütfen Tekrar Deneyin');
+                        }
                     }
                     return;
                 }
