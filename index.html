@@ -632,7 +632,7 @@
 
         let activeTab = 'baseinfo';
         let activeController = null;
-        let verifiedKey = sessionStorage.getItem('panel_key') || '';
+        let verifiedKey = localStorage.getItem('panel_key') || '';
         let isUnlocked = false;
         let lastPlainCopyText = '';
 
@@ -674,16 +674,21 @@
                 const data = await res.json();
                 if (res.ok && data.ok) {
                     verifiedKey = key;
-                    sessionStorage.setItem('panel_key', key);
+                    localStorage.setItem('panel_key', key);
                     setLockedState(true);
                     setStatus('UID Yazınız.');
                 } else {
                     verifiedKey = '';
-                    sessionStorage.removeItem('panel_key');
+                    localStorage.removeItem('panel_key');
                     setLockedState(false);
                     if (!silent) setStatus('Başarısız');
                 }
             } catch {
+                if (silent && verifiedKey) {
+                    setLockedState(true);
+                    setStatus('UID Yazınız.');
+                    return;
+                }
                 setLockedState(false);
                 if (!silent) setStatus('Başarısız');
             }
@@ -695,7 +700,7 @@
                 activeController = null;
             }
             verifiedKey = '';
-            sessionStorage.removeItem('panel_key');
+            localStorage.removeItem('panel_key');
             document.getElementById('keyInput').value = '';
             lastPlainCopyText = '';
             hideAllBlocks();
@@ -1282,6 +1287,8 @@
         applyAccent(TAB_CONFIG.baseinfo.accent, TAB_CONFIG.baseinfo.glow);
         if (verifiedKey) {
             document.getElementById('keyInput').value = verifiedKey;
+            setLockedState(true);
+            setStatus('UID Yazınız.');
             verifyKey(true);
         } else {
             setLockedState(false);
