@@ -10,7 +10,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const KEYS_PATH = path.join(__dirname, 'keys.json');
 
-const BASEINFO_API_URL = 'https://checkprofilev1.xeon-eb0.workers.dev/baseinfo?uid=';
+const BASEINFO_API_URL = 'https://baseinfo.freesrv.com/?uid=
 const FRIEND_API_URL = 'https://friendapi.xeon-eb0.workers.dev/?uid=';
 const KICK_API_URL = 'https://kick.xeon-eb0.workers.dev/?uid=';
 const BANDEV_API_URL = 'https://bandev2.xeon-eb0.workers.dev/bandev?uid=';
