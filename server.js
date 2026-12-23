@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 const KEYS_PATH = path.join(__dirname, 'keys.json');
 
 const BASEINFO_API_URL = 'https://baseinfo.freesrv.com/?uid=';
+const ONLINE_API_URL = 'https://checkprofile.xeon-eb0.workers.dev/?uid=';
 const FRIEND_API_URL = 'https://friendapi.xeon-eb0.workers.dev/?uid=';
 const KICK_API_URL = 'https://kick.xeon-eb0.workers.dev/?uid=';
 const BANDEV_API_URL = 'https://bandev2.xeon-eb0.workers.dev/bandev?uid=';
@@ -90,7 +91,10 @@ async function forwardGet(targetUrl, res) {
 
   const upstreamOk =
     apiRes.ok &&
-    !(parsedData && typeof parsedData === 'object' && parsedData.ok === false);
+    !(parsedData && typeof parsedData === 'object' && (
+      parsedData.ok === false ||
+      (parsedData.kod !== undefined && parsedData.kod !== 0)
+    ));
 
   if (!upstreamOk) {
     return res.status(apiRes.ok ? 400 : apiRes.status).json({
@@ -114,6 +118,18 @@ app.get('/api/baseinfo/:uid', checkApiKey, async (req, res) => {
       return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     }
     return await forwardGet(`${BASEINFO_API_URL}${uid}`, res);
+  } catch (err) {
+    return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
+  }
+});
+
+app.get('/api/online/:uid', checkApiKey, async (req, res) => {
+  try {
+    const uid = encodeURIComponent(String(req.params.uid || '').trim());
+    if (!uid) {
+      return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
+    }
+    return await forwardGet(`${ONLINE_API_URL}${uid}`, res);
   } catch (err) {
     return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
   }
