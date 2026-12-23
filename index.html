@@ -17,9 +17,7 @@
             --accent-glow: rgba(59, 130, 246, 0.25);
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -36,10 +34,7 @@
             padding: 32px 18px 54px;
         }
 
-        .wrapper {
-            max-width: 960px;
-            margin: 0 auto;
-        }
+        .wrapper { max-width: 960px; margin: 0 auto; }
 
         .top-header {
             display: flex;
@@ -50,436 +45,190 @@
             margin-bottom: 24px;
         }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .brand { display: flex; align-items: center; gap: 12px; }
 
         .brand-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 16px var(--accent);
-            flex-shrink: 0;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 16px var(--accent); flex-shrink: 0;
         }
 
         .brand-logo {
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            object-fit: cover;
-            border: 1px solid var(--border);
-            background: var(--bg-elevated);
-            flex-shrink: 0;
+            width: 34px; height: 34px; border-radius: 9px; object-fit: cover;
+            border: 1px solid var(--border); background: var(--bg-elevated); flex-shrink: 0;
         }
 
-        .brand h1 {
-            margin: 0;
-            font-size: 21px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        .brand p {
-            margin: 2px 0 0;
-            font-size: 13px;
-            color: var(--muted);
-        }
+        .brand h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+        .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 
         .key-box {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            padding: 8px 12px;
-            border-radius: 12px;
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            padding: 8px 12px; border-radius: 12px;
         }
 
         .key-input {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 9px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            width: 190px;
-            outline: none;
+            background: var(--bg-elevated); border: 1px solid var(--border);
+            color: var(--text); padding: 9px 12px; border-radius: 8px;
+            font-size: 13px; width: 190px; outline: none;
         }
 
-        .key-input:focus {
-            border-color: var(--accent);
-        }
+        .key-input:focus { border-color: var(--accent); }
 
         .key-btn {
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            padding: 9px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
+            background: var(--accent); color: #fff; border: none;
+            padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
         }
 
-        .key-btn.clear {
-            background: rgba(255, 255, 255, 0.08);
-        }
+        .key-btn.clear { background: rgba(255, 255, 255, 0.08); }
 
-        .panel.locked,
-        .tabs.locked {
-            opacity: 0.45;
-            pointer-events: none;
-            user-select: none;
-        }
+        .panel.locked, .tabs.locked { opacity: 0.45; pointer-events: none; user-select: none; }
 
         .tabs {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 10px;
-            background: var(--bg-card);
-            padding: 8px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            backdrop-filter: blur(12px);
-            margin-bottom: 20px;
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+            background: var(--bg-card); padding: 8px; border-radius: 14px;
+            border: 1px solid var(--border); backdrop-filter: blur(12px); margin-bottom: 20px;
         }
 
         .tab-btn {
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--muted);
-            padding: 12px 10px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            border: 1px solid transparent; background: transparent; color: var(--muted);
+            padding: 12px 10px; border-radius: 10px; font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
         }
 
-        .tab-btn:hover {
-            color: var(--text);
-            background: rgba(255, 255, 255, 0.04);
-        }
-
+        .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
         .tab-btn.active {
-            color: #fff;
-            background: var(--accent);
-            border-color: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 8px 24px var(--accent-glow);
+            color: #fff; background: var(--accent);
+            border-color: rgba(255, 255, 255, 0.15); box-shadow: 0 8px 24px var(--accent-glow);
         }
 
         .panel {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 24px;
-            backdrop-filter: blur(14px);
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 18px; padding: 24px; backdrop-filter: blur(14px);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
         }
 
         .mode-banner {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding-bottom: 18px;
-            margin-bottom: 18px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px; padding-bottom: 18px; margin-bottom: 18px;
             border-bottom: 1px solid var(--border);
         }
 
-        .mode-title {
-            font-size: 17px;
-            font-weight: 700;
-            margin: 0;
+        .mode-title { font-size: 17px; font-weight: 700; margin: 0; }
+        .mode-desc { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+
+        .search-row { display: flex; gap: 12px; margin-bottom: 12px; }
+        .msg-row { display: none; margin-bottom: 12px; }
+        .msg-row.visible { display: block; }
+
+        .uid-input, .msg-input {
+            width: 100%; background: var(--bg-elevated); border: 1px solid var(--border);
+            color: var(--text); padding: 14px 16px; border-radius: 12px; font-size: 15px;
+            outline: none; transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        .mode-desc {
-            font-size: 13px;
-            color: var(--muted);
-            margin: 4px 0 0;
-        }
-
-        .search-row {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-
-        .msg-row {
-            display: none;
-            margin-bottom: 12px;
-        }
-
-        .msg-row.visible {
-            display: block;
-        }
-
-        .uid-input,
-        .msg-input {
-            width: 100%;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 14px 16px;
-            border-radius: 12px;
-            font-size: 15px;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        .uid-input {
-            flex: 1;
-        }
-
-        .msg-input {
-            min-height: 84px;
-            resize: vertical;
-            font-family: inherit;
-        }
-
-        .uid-input:focus,
-        .msg-input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
+        .uid-input { flex: 1; }
+        .msg-input { min-height: 84px; resize: vertical; font-family: inherit; }
+        .uid-input:focus, .msg-input:focus {
+            border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
         }
 
         .action-btn {
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            padding: 0 24px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.15s, filter 0.2s;
-            min-width: 135px;
+            background: var(--accent); color: #fff; border: none; padding: 0 24px;
+            border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: transform 0.15s, filter 0.2s; min-width: 135px;
         }
 
-        .action-btn:hover:not(:disabled) {
-            filter: brightness(1.08);
-            transform: translateY(-1px);
-        }
-
-        .action-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        .action-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+        .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .coming-soon-banner {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            display: flex; align-items: center; gap: 10px;
             background: linear-gradient(90deg, rgba(59, 130, 246, 0.16), rgba(16, 185, 129, 0.14));
-            border: 1px solid rgba(148, 163, 184, 0.24);
-            border-left: 4px solid var(--accent);
-            border-radius: 12px;
-            padding: 12px 15px;
-            margin-bottom: 14px;
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: 0.01em;
-            color: #f8fafc;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(148, 163, 184, 0.24); border-left: 4px solid var(--accent);
+            border-radius: 12px; padding: 12px 15px; margin-bottom: 14px;
+            font-size: 14px; font-weight: 800; color: #f8fafc;
         }
 
         .coming-soon-dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 12px var(--accent);
-            flex-shrink: 0;
+            width: 9px; height: 9px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 12px var(--accent); flex-shrink: 0;
         }
 
         .toolbar-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 14px;
-            min-height: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; margin-bottom: 14px; min-height: 30px;
         }
 
-        .status-note {
-            color: var(--muted);
-            font-size: 13px;
-            word-break: break-word;
-        }
+        .status-note { color: var(--muted); font-size: 13px; word-break: break-word; }
 
         .copy-btn {
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text);
-            border: 1px solid var(--border);
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-            margin-left: auto;
+            background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border);
+            padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+            cursor: pointer; margin-left: auto;
         }
 
-        .copy-btn:hover:not(:disabled) {
-            background: rgba(255, 255, 255, 0.12);
-        }
-
-        .copy-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+        .copy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .section-block {
-            display: none;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 14px 16px;
-            margin-bottom: 14px;
+            display: none; background: var(--bg-elevated); border: 1px solid var(--border);
+            border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
         }
 
-        .section-block.visible {
-            display: block;
-        }
+        .section-block.visible { display: block; }
+        .section-head { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
 
-        .section-head {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--muted);
-            margin-bottom: 10px;
-        }
-
-        .profile-row {
-            display: flex;
-            gap: 14px;
-            align-items: center;
-            flex-wrap: nowrap;
-        }
-
+        .profile-row { display: flex; gap: 14px; align-items: center; flex-wrap: nowrap; }
         .profile-row .extracted-list {
-            flex: 1;
-            min-width: 0;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            flex: 1; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         }
 
         .account-avatar {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--accent);
-            background: #131b2e;
-            flex-shrink: 0;
+            width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--accent); background: #131b2e; flex-shrink: 0;
         }
 
         .field-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 12px;
         }
 
-        .field-label {
-            font-size: 11px;
-            color: var(--muted);
-            margin-bottom: 4px;
-        }
-
-        .field-val {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text);
-            word-break: break-word;
-        }
+        .field-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+        .field-val { font-size: 14px; font-weight: 700; color: var(--text); word-break: break-word; }
 
         .friend-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 10px;
-            margin-top: 12px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 10px; margin-top: 12px;
         }
 
         .friend-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
+            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
         }
 
         .friend-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            font-size: 11px;
-            color: var(--muted);
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 8px; font-size: 11px; color: var(--muted);
         }
 
-        .friend-uid {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            color: #93c5fd;
-            font-weight: 600;
-        }
-
-        .friend-name {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text);
-            word-break: break-word;
-        }
-
-        .friend-meta {
-            font-size: 11px;
-            color: var(--muted);
-            word-break: break-word;
-        }
+        .friend-uid { font-family: ui-monospace, monospace; color: #93c5fd; font-weight: 600; }
+        .friend-name { font-size: 13px; font-weight: 700; color: var(--text); word-break: break-word; }
+        .friend-meta { font-size: 11px; color: var(--muted); word-break: break-word; }
 
         .extracted-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: 10px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;
         }
 
         .corner-credit {
-            position: fixed;
-            right: 18px;
-            bottom: 14px;
-            font-size: 16px;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            color: #f8fafc;
-            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
-            pointer-events: none;
-            z-index: 20;
+            position: fixed; right: 18px; bottom: 14px; font-size: 16px; font-weight: 800;
+            color: #f8fafc; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75); pointer-events: none; z-index: 20;
         }
 
         @media (max-width: 900px) {
-            .tabs {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .search-row {
-                flex-direction: column;
-            }
-            .action-btn {
-                padding: 13px;
-            }
-            .profile-row {
-                flex-wrap: wrap;
-            }
-            .corner-credit {
-                font-size: 14px;
-            }
+            .tabs { grid-template-columns: repeat(2, 1fr); }
+            .search-row { flex-direction: column; }
+            .action-btn { padding: 13px; }
+            .profile-row { flex-wrap: wrap; }
         }
     </style>
 </head>
@@ -496,13 +245,7 @@
             </div>
 
             <div class="key-box">
-                <input
-                    type="password"
-                    id="keyInput"
-                    class="key-input"
-                    placeholder="Key girin..."
-                    onkeydown="if (event.key === 'Enter') verifyKey()"
-                >
+                <input type="password" id="keyInput" class="key-input" placeholder="Key girin..." onkeydown="if (event.key === 'Enter') verifyKey()">
                 <button class="key-btn" onclick="verifyKey()">Giriş</button>
                 <button class="key-btn clear" onclick="logoutKey()">Çıkış</button>
             </div>
@@ -526,33 +269,13 @@
             </div>
 
             <div class="search-row">
-                <input
-                    type="text"
-                    id="fromUidInput"
-                    class="uid-input"
-                    placeholder="Gönderen UID (From)..."
-                    style="display:none;"
-                    disabled
-                    onkeydown="if (event.key === 'Enter') runQuery()"
-                >
-                <input
-                    type="text"
-                    id="uidInput"
-                    class="uid-input"
-                    placeholder="UID girin ve Enter'a basın..."
-                    disabled
-                    onkeydown="if (event.key === 'Enter' && activeTab !== 'sendnotif') runQuery()"
-                >
+                <input type="text" id="fromUidInput" class="uid-input" placeholder="Gönderen UID (From)..." style="display:none;" disabled onkeydown="if (event.key === 'Enter') runQuery()">
+                <input type="text" id="uidInput" class="uid-input" placeholder="UID girin ve Enter'a basın..." disabled onkeydown="if (event.key === 'Enter' && activeTab !== 'sendnotif') runQuery()">
                 <button id="actionBtn" class="action-btn" disabled onclick="runQuery()">Sorgula</button>
             </div>
 
             <div class="msg-row" id="msgRow">
-                <textarea
-                    id="msgInput"
-                    class="msg-input"
-                    placeholder="Gönderilecek mesajı yazın..."
-                    disabled
-                ></textarea>
+                <textarea id="msgInput" class="msg-input" placeholder="Gönderilecek mesajı yazın..." disabled></textarea>
             </div>
 
             <div class="coming-soon-banner">
@@ -579,48 +302,12 @@
 
     <script>
         const TAB_CONFIG = {
-            baseinfo: {
-                title: 'UID Sorgulama',
-                desc: 'Hedef Oyuncunun Bilgileri.',
-                btnText: 'Sorgula',
-                accent: '#3b82f6',
-                glow: 'rgba(59, 130, 246, 0.25)'
-            },
-            friend: {
-                title: 'Arkadaş Listesine Bakma İşlemi',
-                desc: 'Hedef Oyuncunun Arkadaş Listesine Bakar',
-                btnText: 'Gönder',
-                accent: '#10b981',
-                glow: 'rgba(16, 185, 129, 0.25)'
-            },
-            kick: {
-                title: 'Kick  İşlemi',
-                desc: 'Oyuncuyu Oyundan Atar',
-                btnText: 'Kick At',
-                accent: '#f59e0b',
-                glow: 'rgba(245, 158, 11, 0.25)'
-            },
-            bandev: {
-                title: 'Cihaz Ban İşlemi',
-                desc: 'Hedef Oyuncuya Cihaz Ban Atar',
-                btnText: 'Uygula',
-                accent: '#ef4444',
-                glow: 'rgba(239, 68, 68, 0.25)'
-            },
-            sendnotif: {
-                title: 'Mesaj Gönderme İşlemi',
-                desc: 'Hedef UID için bildirim/mesaj gönderir.',
-                btnText: 'Mesaj Gönder',
-                accent: '#8b5cf6',
-                glow: 'rgba(139, 92, 246, 0.25)'
-            },
-            forceadd: {
-                title: 'Arkadaş Ekleme İşlemi',
-                desc: 'Gönderen ve Hedef UID ile arkadaş ekler.',
-                btnText: 'Ekle',
-                accent: '#06b6d4',
-                glow: 'rgba(6, 182, 212, 0.25)'
-            }
+            baseinfo:  { title: 'UID Sorgulama', desc: 'Hedef Oyuncunun Bilgileri.', btnText: 'Sorgula', accent: '#3b82f6', glow: 'rgba(59, 130, 246, 0.25)' },
+            friend:    { title: 'Arkadaş Listesine Bakma İşlemi', desc: 'Hedef Oyuncunun Arkadaş Listesine Bakar', btnText: 'Gönder', accent: '#10b981', glow: 'rgba(16, 185, 129, 0.25)' },
+            kick:      { title: 'Kick  İşlemi', desc: 'Oyuncuyu Oyundan Atar', btnText: 'Kick At', accent: '#f59e0b', glow: 'rgba(245, 158, 11, 0.25)' },
+            bandev:    { title: 'Cihaz Ban İşlemi', desc: 'Hedef Oyuncuya Cihaz Ban Atar', btnText: 'Uygula', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.25)' },
+            sendnotif: { title: 'Mesaj Gönderme İşlemi', desc: 'Hedef UID için bildirim/mesaj gönderir.', btnText: 'Mesaj Gönder', accent: '#8b5cf6', glow: 'rgba(139, 92, 246, 0.25)' },
+            forceadd:  { title: 'Arkadaş Ekleme İşlemi', desc: 'Gönderen ve Hedef UID ile arkadaş ekler.', btnText: 'Ekle', accent: '#06b6d4', glow: 'rgba(6, 182, 212, 0.25)' }
         };
 
         let activeTab = 'baseinfo';
@@ -657,7 +344,6 @@
                 if (!silent) setStatus('Başarısız');
                 return;
             }
-
             try {
                 const res = await fetch('/api/auth/verify', {
                     method: 'POST',
@@ -688,10 +374,7 @@
         }
 
         function logoutKey() {
-            if (activeController) {
-                activeController.abort();
-                activeController = null;
-            }
+            if (activeController) { activeController.abort(); activeController = null; }
             verifiedKey = '';
             localStorage.removeItem('panel_key');
             document.getElementById('keyInput').value = '';
@@ -709,29 +392,13 @@
             }
         }
 
-        function setStatus(text) {
-            document.getElementById('statusMsg').textContent = text;
-        }
-
-        function renderStatusCard(headText, statusText) {
-            const nBlock = document.getElementById('notifBlock');
-            nBlock.innerHTML = `<div class="section-head">${escapeHtml(headText)}</div>${renderCards([['Durum', statusText]])}`;
-            nBlock.classList.add('visible');
-            lastPlainCopyText = `${headText}: ${statusText}`;
-            setStatus('');
-        }
+        function setStatus(text) { document.getElementById('statusMsg').textContent = text; }
 
         function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
-        function hasValue(val) {
-            return val !== undefined && val !== null && String(val).trim() !== '';
-        }
+        function hasValue(val) { return val !== undefined && val !== null && String(val).trim() !== ''; }
 
         function normalizeUrl(url) {
             if (!hasValue(url)) return '';
@@ -750,27 +417,17 @@
             if (typeof val !== 'string') return val;
             const trimmed = val.trim();
             if (!trimmed) return val;
-            try {
-                return JSON.parse(trimmed);
-            } catch {
-                return val;
-            }
+            try { return JSON.parse(trimmed); } catch { return val; }
         }
 
         function isHtmlErrorPage(val) {
-            const text = typeof val === 'string'
-                ? val
-                : val && typeof val === 'object'
-                    ? JSON.stringify(val)
-                    : String(val ?? '');
+            const text = typeof val === 'string' ? val : val && typeof val === 'object' ? JSON.stringify(val) : String(val ?? '');
             return /<!doctype\s+html|<html[\s>]|<head[\s>]|<style[\s>]|<body[\s>]|web\s+server\s+offline|subdomain\s+proxy\s+502/i.test(text);
         }
 
         function findFieldDeep(node, keyName) {
             if (!node || typeof node !== 'object') return undefined;
-            if (Object.prototype.hasOwnProperty.call(node, keyName) && hasValue(node[keyName])) {
-                return node[keyName];
-            }
+            if (Object.prototype.hasOwnProperty.call(node, keyName) && hasValue(node[keyName])) return node[keyName];
             for (const val of Object.values(node)) {
                 if (val && typeof val === 'object') {
                     const found = findFieldDeep(val, keyName);
@@ -782,28 +439,19 @@
 
         function flattenEntries(node, prefix = '', out = []) {
             if (!hasValue(node)) return out;
-            if (typeof node !== 'object') {
-                out.push([prefix || 'Değer', String(node)]);
-                return out;
-            }
+            if (typeof node !== 'object') { out.push([prefix || 'Değer', String(node)]); return out; }
             if (Array.isArray(node)) {
                 node.forEach((item, idx) => {
                     const key = prefix ? `${prefix}[${idx}]` : `[${idx}]`;
-                    if (item !== null && typeof item === 'object') {
-                        flattenEntries(item, key, out);
-                    } else if (hasValue(item)) {
-                        out.push([key, String(item)]);
-                    }
+                    if (item !== null && typeof item === 'object') flattenEntries(item, key, out);
+                    else if (hasValue(item)) out.push([key, String(item)]);
                 });
                 return out;
             }
             for (const [k, v] of Object.entries(node)) {
                 const nextKey = prefix ? `${prefix}.${k}` : k;
-                if (v !== null && typeof v === 'object') {
-                    flattenEntries(v, nextKey, out);
-                } else if (hasValue(v)) {
-                    out.push([nextKey, String(v)]);
-                }
+                if (v !== null && typeof v === 'object') flattenEntries(v, nextKey, out);
+                else if (hasValue(v)) out.push([nextKey, String(v)]);
             }
             return out;
         }
@@ -819,65 +467,43 @@
             }</div>`;
         }
 
-        function splitFriendStream(rawText) {
-            const cleaned = String(rawText || '')
-                .replace(/\r?\n+/g, ' ')
-                .replace(/^-+\s*|\s*-+$/g, '')
-                .trim();
+        function renderStatusCard(headText, statusText) {
+            const nBlock = document.getElementById('notifBlock');
+            nBlock.innerHTML = `<div class="section-head">${escapeHtml(headText)}</div>${renderCards([['Durum', statusText]])}`;
+            nBlock.classList.add('visible');
+            lastPlainCopyText = `${headText}: ${statusText}`;
+            setStatus('');
+        }
 
-            if (!cleaned) {
-                return { accountUid: '', accountName: '', accountCountry: '', summaryText: '', entries: [] };
-            }
+        function splitFriendStream(rawText) {
+            const cleaned = String(rawText || '').replace(/\r?\n+/g, ' ').replace(/^-+\s*|\s*-+$/g, '').trim();
+            if (!cleaned) return { accountUid: '', accountCountry: '', entries: [] };
 
             const summaryMatch = cleaned.match(/(total\s+\d+(?:\s*\|\s*mutual\s+\d+)?(?:\s*\|\s*following\s+\d+)?)\s*-*\s*$/i);
-            const summaryText = summaryMatch ? summaryMatch[1].trim() : '';
             const body = summaryMatch ? cleaned.slice(0, summaryMatch.index).trim() : cleaned;
 
-            let accountUid = '';
-            let accountName = '';
-            let accountCountry = '';
-            let restBody = body;
-
+            let accountUid = '', accountCountry = '', restBody = body;
             const accountMatch = body.match(/^ACCOUNT\s*:\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*(.+?)(?=\s+-+\s+\d{6,12}\b|\s+\d{6,12}\s+|$)/i);
             if (accountMatch) {
                 accountUid = accountMatch[1].trim();
-                accountName = accountMatch[2].trim();
-                const tail = accountMatch[3].trim();
-                const countryMatch = tail.match(/\b([A-Z]{2})\b/);
-                if (countryMatch) {
-                    accountCountry = countryMatch[1];
-                }
+                const countryMatch = accountMatch[3].match(/\b([A-Z]{2})\b/);
+                if (countryMatch) accountCountry = countryMatch[1];
                 restBody = body.slice(accountMatch[0].length).trim();
             }
 
             const uidMatches = [...restBody.matchAll(/(?:^|\s+-+\s+|\s+)(\d{6,12})(?=\s+\S)/g)];
             const entries = [];
-
             if (uidMatches.length > 0) {
                 for (let i = 0; i < uidMatches.length; i++) {
-                    const match = uidMatches[i];
-                    const uid = match[1];
-                    const uidStart = match.index + match[0].lastIndexOf(uid);
-                    const contentStart = uidStart + uid.length;
-                    const nextStart = i + 1 < uidMatches.length
-                        ? uidMatches[i + 1].index + uidMatches[i + 1][0].lastIndexOf(uidMatches[i + 1][1])
-                        : restBody.length;
-                    const piece = restBody.slice(contentStart, nextStart).replace(/^\s+|\s+-\s*$/g, '').trim();
-                    if (!piece || /^total\s+\d+/i.test(piece)) continue;
-                    entries.push(`${uid} ${piece}`);
-                }
-            } else {
-                const dashChunks = restBody
-                    .split(/\s+-\s+/)
-                    .map(s => s.replace(/^-+|-+$/g, '').trim())
-                    .filter(Boolean);
-                for (const chunk of dashChunks) {
-                    if (/^total\s+\d+/i.test(chunk)) continue;
-                    entries.push(chunk);
+                    const m = uidMatches[i];
+                    const uid = m[1];
+                    const start = m.index + m[0].lastIndexOf(uid) + uid.length;
+                    const end = i + 1 < uidMatches.length ? uidMatches[i + 1].index + uidMatches[i + 1][0].lastIndexOf(uidMatches[i + 1][1]) : restBody.length;
+                    const piece = restBody.slice(start, end).replace(/^\s+|\s+-\s*$/g, '').trim();
+                    if (piece && !/^total\s+\d+/i.test(piece)) entries.push(`${uid} ${piece}`);
                 }
             }
-
-            return { accountUid, accountName, accountCountry, summaryText, entries };
+            return { accountUid, accountCountry, entries };
         }
 
         function parseSingleFriendEntry(rawEntry) {
@@ -885,153 +511,77 @@
             const uidMatch = text.match(/^(\d{6,12})\s+(.+)$/);
             const uid = uidMatch ? uidMatch[1] : '';
             let rest = uidMatch ? uidMatch[2].trim() : text;
+            let statusPart = '', countryPart = '';
 
-            const statusPatterns = [
-                'friend,\\s*following',
-                'friend\\s+online',
-                'friend',
-                'following',
-                'bit64',
-                'bit32',
-                'online',
-                'offline'
-            ];
-            let statusPart = '';
-            let countryPart = '';
-
-            const statusRegex = new RegExp(`(?:\\s+|\\b)(${statusPatterns.join('|')})\\s*$`, 'i');
-            const stMatch = rest.match(statusRegex);
+            const stMatch = rest.match(/(?:\s+|\b)(friend,\s*following|friend\s+online|friend|following|bit64|bit32|online|offline)\s*$/i);
             if (stMatch) {
                 statusPart = stMatch[1].replace(/\s+/g, ' ').trim();
                 rest = rest.slice(0, stMatch.index).trim();
+                const cMatch = rest.match(/(?:\s+|\b)([A-Z]{2})\s*$/);
+                if (cMatch) { countryPart = cMatch[1].trim(); rest = rest.slice(0, cMatch.index).trim(); }
             }
-
-            if (statusPart) {
-                const countryMatch = rest.match(/(?:\s+|\b)([A-Z]{2})\s*$/);
-                if (countryMatch) {
-                    countryPart = countryMatch[1].trim();
-                    rest = rest.slice(0, countryMatch.index).trim();
-                }
-            }
-
-            rest = rest.replace(/[\s|]+$/g, '').trim();
-
-            const name = rest || 'Bilinmiyor';
-            const meta = [countryPart, statusPart].filter(Boolean).join(' • ');
-
-            return { uid, name, meta };
+            return { uid, name: rest.replace(/[\s|]+$/g, '').trim() || 'Bilinmiyor', meta: [countryPart, statusPart].filter(Boolean).join(' • ') };
         }
 
         function renderFriendText(text) {
             const fBlock = document.getElementById('friendBlock');
             const { accountUid, accountCountry, entries } = splitFriendStream(text);
-
-            if (!accountUid && !accountCountry && !entries.length) {
-                renderStatusCard('Arkadaş Listesi', 'Başarısız');
-                return;
-            }
+            if (!accountUid && !accountCountry && !entries.length) return renderStatusCard('Arkadaş Listesi', 'Başarısız');
 
             const friends = entries.map(parseSingleFriendEntry);
-
             const headerCards = [];
             if (hasValue(accountUid)) headerCards.push(['Hesap UID', accountUid]);
             if (hasValue(accountCountry)) headerCards.push(['Ülke', accountCountry]);
             headerCards.push(['Listelenen Kişi', String(friends.length)]);
 
-            const copyLines = [];
-            headerCards.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
-            friends.forEach((f, i) => {
-                const extra = [f.uid ? `UID: ${f.uid}` : '', f.meta].filter(Boolean).join(' | ');
-                copyLines.push(`${i + 1}. ${f.name}${extra ? ` (${extra})` : ''}`);
-            });
-            lastPlainCopyText = copyLines.join('\n');
-
             const friendsHtml = friends.length
-                ? `<div class="friend-grid">${
-                    friends.map((f, idx) => `
-                        <div class="friend-card">
-                            <div class="friend-top">
-                                <span>#${idx + 1}</span>
-                                <span class="friend-uid">${escapeHtml(f.uid || '—')}</span>
-                            </div>
-                            <div class="friend-name">${escapeHtml(f.name)}</div>
-                            ${f.meta ? `<div class="friend-meta">${escapeHtml(f.meta)}</div>` : ''}
-                        </div>
-                    `).join('')
-                }</div>`
+                ? `<div class="friend-grid">${friends.map((f, idx) => `
+                    <div class="friend-card">
+                        <div class="friend-top"><span>#${idx + 1}</span><span class="friend-uid">${escapeHtml(f.uid || '—')}</span></div>
+                        <div class="friend-name">${escapeHtml(f.name)}</div>
+                        ${f.meta ? `<div class="friend-meta">${escapeHtml(f.meta)}</div>` : ''}
+                    </div>`).join('')}</div>`
                 : `<div class="status-note" style="margin-top:10px;">Kayıtlı arkadaş bulunamadı.</div>`;
 
             fBlock.innerHTML = `<div class="section-head">Arkadaş Listesi</div>${renderCards(headerCards)}${friendsHtml}`;
             fBlock.classList.add('visible');
+            lastPlainCopyText = friends.map((f, i) => `${i + 1}. ${f.name} (${f.uid})`).join('\n');
             setStatus('');
         }
 
         function isBanFailed(rawData, parsed) {
             if (parsed && typeof parsed === 'object') {
-                if (parsed.ok === false || parsed.success === false || parsed.error) {
-                    return true;
-                }
-                const combined = JSON.stringify(parsed).toLowerCase();
-                if (/(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/.test(combined)) {
-                    return true;
-                }
-                return false;
+                if (parsed.ok === false || parsed.success === false || parsed.error) return true;
+                return /(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/i.test(JSON.stringify(parsed));
             }
-
-            const text = String(rawData ?? parsed ?? '').trim().toLowerCase();
-            if (!text) return true;
-            return /(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/.test(text);
+            const text = String(rawData ?? parsed ?? '').trim();
+            return !text || /(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/i.test(text);
         }
 
-        function isForceAddSuccess(rawData, parsed, requestOk = true) {
+        function isForceAddSuccess(rawData, parsed, requestOk) {
             if (!requestOk) return false;
             if (parsed && typeof parsed === 'object') {
-                if (parsed.ok === false || parsed.success === false || parsed.error) {
-                    return false;
-                }
-                if (parsed.ok === true || parsed.success === true) {
-                    return true;
-                }
-                const combined = JSON.stringify(parsed).toLowerCase();
-                if (/(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/.test(combined)) {
-                    return false;
-                }
-                return true;
+                if (parsed.ok === false || parsed.success === false || parsed.error) return false;
+                if (parsed.ok === true || parsed.success === true) return true;
+                return !/(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/i.test(JSON.stringify(parsed));
             }
-
-            const text = String(rawData ?? parsed ?? '').trim().toLowerCase();
-            if (!text) return false;
-            if (/(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/.test(text)) {
-                return false;
-            }
-            return true;
+            const text = String(rawData ?? parsed ?? '').trim();
+            return Boolean(text) && !/(not\s*found|error|fail|failed|invalid|hata|başarısız|basarisiz)/i.test(text);
         }
 
-        function renderExtractedSections(rawData, tabKey, requestOk = true) {
+        function renderExtractedSections(rawData, tabKey, requestOk = true, onlineData = null) {
             hideAllBlocks();
             const parsed = parseJsonIfString(rawData);
 
-            if (tabKey === 'forceadd') {
-                const success = isForceAddSuccess(rawData, parsed, requestOk);
-                renderStatusCard('Arkadaş Ekleme', success ? 'Başarılı' : 'Başarısız');
-                return;
-            }
+            if (tabKey === 'forceadd') return renderStatusCard('Arkadaş Ekleme', isForceAddSuccess(rawData, parsed, requestOk) ? 'Başarılı' : 'Başarısız');
+            if (tabKey === 'bandev') return renderStatusCard('Cihaz Ban', !requestOk || isBanFailed(rawData, parsed) ? 'Başarısız' : 'Başarılı');
 
             if (tabKey === 'sendnotif') {
-                if (!requestOk || isHtmlErrorPage(rawData) || isHtmlErrorPage(parsed)) {
-                    renderStatusCard('Mesaj Gönderme', 'Başarısız');
-                    return;
-                }
+                if (!requestOk || isHtmlErrorPage(rawData) || isHtmlErrorPage(parsed)) return renderStatusCard('Mesaj Gönderme', 'Başarısız');
+                const entries = (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
+                    ? flattenEntries(parsed)
+                    : [['Durum', hasValue(parsed) ? String(parsed) : 'Başarılı']];
                 const nBlock = document.getElementById('notifBlock');
-                const entries = [];
-                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                    flattenEntries(parsed).forEach(([k, v]) => entries.push([k, v]));
-                } else if (hasValue(parsed)) {
-                    entries.push(['Yanıt', String(parsed)]);
-                } else {
-                    entries.push(['Durum', 'Başarılı']);
-                }
-
                 nBlock.innerHTML = `<div class="section-head">Mesaj Gönderme</div>${renderCards(entries)}`;
                 nBlock.classList.add('visible');
                 lastPlainCopyText = entries.map(([k, v]) => `${k}: ${v}`).join('\n');
@@ -1039,98 +589,65 @@
                 return;
             }
 
-            if (tabKey === 'bandev') {
-                const failed = !requestOk || isBanFailed(rawData, parsed);
-                const resultText = failed ? 'Başarısız' : 'Başarılı';
-
-                const bBlock = document.getElementById('deviceBlock');
-                bBlock.innerHTML = `<div class="section-head">Cihaz Ban</div>${renderCards([['Durum', resultText]])}`;
-                bBlock.classList.add('visible');
-
-                lastPlainCopyText = `Cihaz Ban: ${resultText}`;
-                setStatus('');
-                return;
-            }
-
             if (tabKey === 'friend' && typeof parsed === 'string') {
-                if (!requestOk) {
-                    renderStatusCard('Arkadaş Listesi', 'Başarısız');
-                    return;
-                }
-                renderFriendText(parsed);
-                return;
+                return requestOk ? renderFriendText(parsed) : renderStatusCard('Arkadaş Listesi', 'Başarısız');
             }
 
-            if (!requestOk || isHtmlErrorPage(rawData) || isHtmlErrorPage(parsed)) {
-                renderStatusCard(TAB_CONFIG[tabKey]?.title || 'Sonuç', 'Başarısız');
-                return;
-            }
-
-            if (!parsed || typeof parsed !== 'object') {
-                if (!hasValue(parsed)) {
-                    renderStatusCard(TAB_CONFIG[tabKey]?.title || 'Sonuç', 'Başarısız');
-                    return;
-                }
-                const text = String(parsed);
-                lastPlainCopyText = text;
-                setStatus(text);
-                return;
+            if (!requestOk || isHtmlErrorPage(rawData) || isHtmlErrorPage(parsed) || !parsed || typeof parsed !== 'object') {
+                return renderStatusCard(TAB_CONFIG[tabKey]?.title || 'Sonuç', 'Başarısız');
             }
 
             const copyLines = [];
             const d = parsed?.veri && typeof parsed.veri === 'object' ? parsed.veri : parsed;
             const profil = d?.profil && typeof d.profil === 'object' ? d.profil : {};
-            const rol = profil?.RolBilgisi && typeof profil.RolBilgisi === 'object'
-                ? profil.RolBilgisi
-                : (d?.RolBilgisi && typeof d.RolBilgisi === 'object' ? d.RolBilgisi : {});
+            const rol = profil?.RolBilgisi || d?.RolBilgisi || {};
             const oda = d?.oda && typeof d.oda === 'object' ? d.oda : {};
-            const googleRaw = findFieldDeep(parsed, 'google');
-            const googleObj = parseJsonIfString(googleRaw);
+            const googleObj = parseJsonIfString(findFieldDeep(parsed, 'google'));
 
-            // Özet (UID Lookup): Profil Fotoğrafı, Hesap Adı, Aktiflik, Oda, Son Giriş IP
+            const o = onlineData?.veri && typeof onlineData.veri === 'object'
+                ? onlineData.veri
+                : (onlineData && typeof onlineData === 'object' ? onlineData : {});
+            const oRol = o?.profil?.RolBilgisi || o?.RolBilgisi || {};
+            const oRoom = o?.oda && typeof o.oda === 'object' ? o.oda : (o?.room && typeof o.room === 'object' ? o.room : {});
+
             if (tabKey === 'baseinfo') {
-                const nick = rol.NickName || d.nick || findFieldDeep(parsed, 'uname') || '';
-                const onlineRaw = d.çevrimiçi ?? d.online;
-                const isOnline = onlineRaw === true || onlineRaw === 'doğru' || onlineRaw === 'true' || d.durum === 'oyunda';
-                const statusText = isOnline
-                    ? (d.durum ? `Aktif (${d.durum})` : 'Aktif')
-                    : (d.durum || 'API\'de yok');
-                const roomText = isOnline && oda.isim
-                    ? `${oda.isim} (${oda.current_players ?? '?'}/${oda.maks_oyuncu ?? '?'})`
-                    : (oda.isim || 'API\'de yok');
+                const nick = rol.NickName || d.NickName || oRol.NickName || o.NickName || findFieldDeep(parsed, 'NickName') || d.nick || '';
+                const onlineRaw = o.çevrimiçi ?? o.online ?? o.is_online ?? d.çevrimiçi ?? d.online;
+                const rawStatus = o.durum ?? o.status ?? d.durum;
+                const isOnline = onlineRaw === true || onlineRaw === 1 || onlineRaw === 'doğru' || onlineRaw === 'true' || rawStatus === 'oyunda' || rawStatus === 'online';
 
-                const rawIp = d.SonGirişIP ?? findFieldDeep(parsed, 'last_login_ip');
+                const statusText = onlineData
+                    ? (isOnline ? (rawStatus ? `Aktif (${rawStatus})` : 'Aktif') : (rawStatus || 'Çevrimdışı'))
+                    : (isOnline ? (rawStatus ? `Aktif (${rawStatus})` : 'Aktif') : (rawStatus || "API'de yok"));
+
+                const roomName = oRoom.isim ?? oRoom.name ?? o.room_name ?? o.oda_adi ?? oda.isim;
+                const curPlayers = oRoom.current_players ?? oRoom.players ?? oda.current_players ?? '?';
+                const maxPlayers = oRoom.maks_oyuncu ?? oRoom.max_players ?? oda.maks_oyuncu ?? '?';
+                const roomText = roomName ? (isOnline ? `${roomName} (${curPlayers}/${maxPlayers})` : String(roomName)) : (onlineData ? 'Odada değil' : "API'de yok");
+
+                const rawIp = d.SonGirişIP ?? d.SonGirisIP ?? d.last_login_ip ?? findFieldDeep(parsed, 'SonGirişIP') ?? findFieldDeep(parsed, 'last_login_ip');
                 const ipv4 = uint32ToIpv4(rawIp);
-                const ipText = ipv4 ? `${ipv4} (${rawIp})` : (hasValue(rawIp) ? String(rawIp) : 'Yok');
+                const ipText = ipv4 ? `${ipv4} (${rawIp})` : (hasValue(rawIp) && String(rawIp) !== '0' ? String(rawIp) : 'Yok');
 
                 const summaryEntries = [];
                 if (hasValue(nick)) summaryEntries.push(['Hesap Adı', String(nick)]);
-                summaryEntries.push(['Aktiflik', statusText]);
-                summaryEntries.push(['Oda', roomText]);
-                summaryEntries.push(['Son Giriş IP', ipText]);
+                summaryEntries.push(['Aktiflik', statusText], ['Oda', roomText], ['Son Giriş IP', ipText]);
 
-                const summaryAvatar = normalizeUrl(
-                    d.header || profil?.başlık?.url || googleObj?.picture || googleObj?.resim || ''
-                );
-                const avatarHtml = summaryAvatar
-                    ? `<img class="account-avatar" src="${escapeHtml(summaryAvatar)}" alt="Profil Fotoğrafı" onerror="this.style.display='none'">`
-                    : '';
-
+                const avatarUrl = normalizeUrl(d.header || profil?.başlık?.url || googleObj?.picture || googleObj?.resim || '');
+                const avatarHtml = avatarUrl ? `<img class="account-avatar" src="${escapeHtml(avatarUrl)}" alt="Profil Fotoğrafı" onerror="this.style.display='none'">` : '';
                 const sBlock = document.getElementById('summaryBlock');
                 sBlock.innerHTML = `<div class="section-head">Özet</div><div class="profile-row">${avatarHtml}${renderCards(summaryEntries)}</div>`;
                 sBlock.classList.add('visible');
                 summaryEntries.forEach(([k, v]) => copyLines.push(`Özet ${k}: ${v}`));
             }
 
+            const accountEntries = [];
+            const uinVal = d.Uin ?? parsed.normalized_uid ?? parsed.query_uid;
             const countryVal = findFieldDeep(parsed, 'Ülke') ?? findFieldDeep(parsed, 'country') ?? profil.ülke;
             const unameVal = findFieldDeep(parsed, 'uname');
-            const uinVal = d.Uin ?? parsed.normalized_uid ?? parsed.query_uid;
-
-            const accountEntries = [];
             if (hasValue(uinVal)) accountEntries.push(['UID', String(uinVal)]);
             if (hasValue(countryVal)) accountEntries.push(['Ülke', String(countryVal)]);
             if (hasValue(unameVal)) accountEntries.push(['Kullanıcı Adı', String(unameVal)]);
-
             if (accountEntries.length) {
                 const aBlock = document.getElementById('accountBlock');
                 aBlock.innerHTML = `<div class="section-head">Hesap</div>${renderCards(accountEntries)}`;
@@ -1139,58 +656,25 @@
             }
 
             if (googleObj && typeof googleObj === 'object') {
+                const gEntries = flattenEntries(googleObj).filter(([k]) => !['resim', 'picture', 'given_name'].includes(k));
+                const gAvatar = normalizeUrl(googleObj.resim || googleObj.picture);
                 const gBlock = document.getElementById('googleBlock');
-                const gEntries = [];
-                const seenKeys = new Set(['resim', 'picture', 'given_name']);
-                const order = ['name', 'e-posta', 'email', 'id', 'soyadı', 'last_name', 'email_verified', 'platform', 'locale'];
-                const googleLabels = {
-                    name: 'Ad',
-                    email: 'E-posta',
-                    'e-posta': 'E-posta',
-                    id: 'Google ID',
-                    last_name: 'Soyad',
-                    soyadı: 'Soyad',
-                    email_verified: 'E-posta Doğrulama',
-                    platform: 'Platform',
-                    locale: 'Dil'
-                };
-
-                for (const k of order) {
-                    if (hasValue(googleObj[k])) {
-                        gEntries.push([googleLabels[k] || k, String(googleObj[k])]);
-                        seenKeys.add(k);
-                    }
-                }
-                for (const [k, v] of Object.entries(googleObj)) {
-                    if (seenKeys.has(k)) continue;
-                    if (hasValue(v)) {
-                        gEntries.push([googleLabels[k] || k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
-                        seenKeys.add(k);
-                    }
-                }
-                const avatarUrl = normalizeUrl(googleObj.resim || googleObj.picture);
-                const avatar = hasValue(avatarUrl)
-                    ? `<img class="account-avatar" src="${escapeHtml(avatarUrl)}" alt="resim" onerror="this.style.display='none'">`
-                    : '';
-                gBlock.innerHTML = `<div class="section-head">Google</div><div class="profile-row">${avatar}${renderCards(gEntries)}</div>`;
+                gBlock.innerHTML = `<div class="section-head">Google</div><div class="profile-row">${gAvatar ? `<img class="account-avatar" src="${escapeHtml(gAvatar)}" onerror="this.style.display='none'">` : ''}${renderCards(gEntries)}</div>`;
                 gBlock.classList.add('visible');
                 gEntries.forEach(([k, v]) => copyLines.push(`Google ${k}: ${v}`));
             }
 
-            const fbRaw = findFieldDeep(parsed, 'facebook');
-            const fbObj = parseJsonIfString(fbRaw);
+            const fbObj = parseJsonIfString(findFieldDeep(parsed, 'facebook'));
             if (fbObj && typeof fbObj === 'object') {
-                const fbBlock = document.getElementById('facebookBlock');
                 const fbEntries = flattenEntries(fbObj);
+                const fbBlock = document.getElementById('facebookBlock');
                 fbBlock.innerHTML = `<div class="section-head">Facebook</div>${renderCards(fbEntries)}`;
                 fbBlock.classList.add('visible');
                 fbEntries.forEach(([k, v]) => copyLines.push(`Facebook ${k}: ${v}`));
             }
 
-            const deviceRaw = findFieldDeep(parsed, 'ekstra') ?? findFieldDeep(parsed, 'device') ?? findFieldDeep(parsed, 'cihaz');
-            const deviceObj = parseJsonIfString(deviceRaw);
+            const deviceObj = parseJsonIfString(findFieldDeep(parsed, 'ekstra') ?? findFieldDeep(parsed, 'device') ?? findFieldDeep(parsed, 'cihaz'));
             if (deviceObj && typeof deviceObj === 'object') {
-                const dBlock = document.getElementById('deviceBlock');
                 const devModel = parseJsonIfString(deviceObj.DeviceModel);
                 const dEntries = [];
                 if (devModel && typeof devModel === 'object') {
@@ -1203,27 +687,10 @@
                 if (hasValue(deviceObj.DeviceSystem)) dEntries.push(['Sistem', String(deviceObj.DeviceSystem)]);
                 if (hasValue(deviceObj.DeviceID)) dEntries.push(['Device ID', String(deviceObj.DeviceID)]);
                 if (hasValue(deviceObj.Ülke)) dEntries.push(['Ülke', String(deviceObj.Ülke)]);
-                if (!dEntries.length) {
-                    flattenEntries(deviceObj).forEach(([k, v]) => dEntries.push([k, v]));
-                }
-                dBlock.innerHTML = `<div class="section-head">Cihaz</div>${renderCards(dEntries)}`;
+                const dBlock = document.getElementById('deviceBlock');
+                dBlock.innerHTML = `<div class="section-head">Cihaz</div>${renderCards(dEntries.length ? dEntries : flattenEntries(deviceObj))}`;
                 dBlock.classList.add('visible');
                 dEntries.forEach(([k, v]) => copyLines.push(`Cihaz ${k}: ${v}`));
-            }
-
-            if (!copyLines.length && Object.keys(parsed).length) {
-                const fallbackEntries = flattenEntries(parsed);
-                if (fallbackEntries.length) {
-                    const nBlock = document.getElementById('notifBlock');
-                    nBlock.innerHTML = `<div class="section-head">Sonuç</div>${renderCards(fallbackEntries)}`;
-                    nBlock.classList.add('visible');
-                    fallbackEntries.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
-                }
-            }
-
-            if (!copyLines.length) {
-                renderStatusCard(TAB_CONFIG[tabKey]?.title || 'Sonuç', 'Başarısız');
-                return;
             }
 
             lastPlainCopyText = copyLines.join('\n');
@@ -1232,35 +699,17 @@
 
         function switchTab(tabKey) {
             if (!isUnlocked) return;
-            if (activeController) {
-                activeController.abort();
-                activeController = null;
-            }
+            if (activeController) { activeController.abort(); activeController = null; }
             activeTab = tabKey;
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === tabKey);
-            });
-
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
             const cfg = TAB_CONFIG[tabKey];
             document.getElementById('modeTitle').textContent = cfg.title;
             document.getElementById('modeDesc').textContent = cfg.desc;
             document.getElementById('actionBtn').textContent = cfg.btnText;
             applyAccent(cfg.accent, cfg.glow);
-
-            const fromUidInput = document.getElementById('fromUidInput');
-            const uidInput = document.getElementById('uidInput');
-            const msgRow = document.getElementById('msgRow');
-
-            fromUidInput.style.display = tabKey === 'forceadd' ? 'block' : 'none';
-            msgRow.classList.toggle('visible', tabKey === 'sendnotif');
-
-            if (tabKey === 'forceadd') {
-                uidInput.placeholder = 'Hedef UID (To) girin...';
-            } else {
-                uidInput.placeholder = 'UID girin ve Enter\'a basın...';
-            }
-
+            document.getElementById('fromUidInput').style.display = tabKey === 'forceadd' ? 'block' : 'none';
+            document.getElementById('msgRow').classList.toggle('visible', tabKey === 'sendnotif');
+            document.getElementById('uidInput').placeholder = tabKey === 'forceadd' ? 'Hedef UID (To) girin...' : "UID girin ve Enter'a basın...";
             lastPlainCopyText = '';
             hideAllBlocks();
             setControlsEnabled(true);
@@ -1268,64 +717,45 @@
         }
 
         async function runQuery() {
-            if (!isUnlocked) {
-                setStatus('Başarısız');
-                return;
-            }
-
+            if (!isUnlocked) return setStatus('Başarısız');
             const uid = document.getElementById('uidInput').value.trim();
             const fromUid = document.getElementById('fromUidInput').value.trim();
             const msg = document.getElementById('msgInput').value.trim();
 
-            if (activeTab === 'forceadd') {
-                if (!fromUid || !uid) {
-                    setStatus('Başarısız');
-                    return;
-                }
-            } else if (!uid) {
-                setStatus('Başarısız');
-                return;
-            }
+            if (activeTab === 'forceadd' ? (!fromUid || !uid) : !uid) return setStatus('Başarısız');
+            if (activeTab === 'sendnotif' && !msg) return setStatus('Başarısız');
 
-            if (activeTab === 'sendnotif' && !msg) {
-                setStatus('Başarısız');
-                return;
-            }
-
-            if (activeController) {
-                activeController.abort();
-            }
+            if (activeController) activeController.abort();
             activeController = new AbortController();
-
             lastPlainCopyText = '';
             setControlsEnabled(false);
             hideAllBlocks();
             setStatus('İstek Atılıyor...');
 
             try {
-                let url = '';
-                if (activeTab === 'sendnotif') {
-                    const params = new URLSearchParams({ uid, text: msg });
-                    url = `/api/sendnotif?${params.toString()}`;
-                } else if (activeTab === 'forceadd') {
-                    const params = new URLSearchParams({ from: fromUid, to: uid });
-                    url = `/api/forceadd?${params.toString()}`;
-                } else {
-                    url = `/api/${activeTab}/${encodeURIComponent(uid)}`;
-                }
+                let url = `/api/${activeTab}/${encodeURIComponent(uid)}`;
+                if (activeTab === 'sendnotif') url = `/api/sendnotif?${new URLSearchParams({ uid, text: msg }).toString()}`;
+                if (activeTab === 'forceadd') url = `/api/forceadd?${new URLSearchParams({ from: fromUid, to: uid }).toString()}`;
 
-                const res = await fetch(url, {
-                    signal: activeController.signal,
-                    headers: { 'x-api-key': verifiedKey }
-                });
-                const payload = await res.json();
-
-                if (!res.ok || !payload.ok) {
-                    renderExtractedSections(payload?.data ?? payload, activeTab, false);
+                if (activeTab === 'baseinfo') {
+                    const [baseRes, onlineRes] = await Promise.allSettled([
+                        fetch(url, { signal: activeController.signal, headers: { 'x-api-key': verifiedKey } }),
+                        fetch(`/api/online/${encodeURIComponent(uid)}`, { signal: activeController.signal, headers: { 'x-api-key': verifiedKey } })
+                    ]);
+                    if (baseRes.status !== 'fulfilled') throw baseRes.reason;
+                    const payload = await baseRes.value.json();
+                    let onlineData = null;
+                    if (onlineRes.status === 'fulfilled' && onlineRes.value.ok) {
+                        const oJson = await onlineRes.value.json().catch(() => null);
+                        if (oJson && oJson.ok !== false) onlineData = oJson.data ?? oJson;
+                    }
+                    renderExtractedSections(payload?.data ?? payload, activeTab, Boolean(baseRes.value.ok && payload.ok), onlineData);
                     return;
                 }
 
-                renderExtractedSections(payload.data, activeTab, true);
+                const res = await fetch(url, { signal: activeController.signal, headers: { 'x-api-key': verifiedKey } });
+                const payload = await res.json();
+                renderExtractedSections(payload?.data ?? payload, activeTab, Boolean(res.ok && payload.ok));
             } catch (err) {
                 if (err.name === 'AbortError') return;
                 renderExtractedSections(null, activeTab, false);
@@ -1340,12 +770,10 @@
             try {
                 await navigator.clipboard.writeText(lastPlainCopyText);
                 const btn = document.getElementById('copyBtn');
-                const oldText = btn.textContent;
+                const old = btn.textContent;
                 btn.textContent = 'Başarılı';
-                setTimeout(() => { btn.textContent = oldText; }, 1200);
-            } catch {
-                setStatus('Başarısız ! Tekrar Dene');
-            }
+                setTimeout(() => { btn.textContent = old; }, 1200);
+            } catch { setStatus('Başarısız'); }
         }
 
         applyAccent(TAB_CONFIG.baseinfo.accent, TAB_CONFIG.baseinfo.glow);
