@@ -16,12 +16,9 @@
             --accent: #3b82f6;
             --accent-glow: rgba(59, 130, 246, 0.25);
         }
-
         * { box-sizing: border-box; }
-
         body {
-            margin: 0;
-            min-height: 100vh;
+            margin: 0; min-height: 100vh;
             font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             background-color: var(--bg-main);
             background-image:
@@ -30,205 +27,64 @@
                 linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
             background-size: auto, auto, 32px 32px, 32px 32px;
-            color: var(--text);
-            padding: 32px 18px 54px;
+            color: var(--text); padding: 32px 18px 54px;
         }
-
         .wrapper { max-width: 960px; margin: 0 auto; }
-
-        .top-header {
-            display: flex; flex-wrap: wrap; justify-content: space-between;
-            align-items: center; gap: 12px; margin-bottom: 24px;
-        }
-
+        .top-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
         .brand { display: flex; align-items: center; gap: 12px; }
-
-        .brand-dot {
-            width: 12px; height: 12px; border-radius: 50%;
-            background: var(--accent); box-shadow: 0 0 16px var(--accent); flex-shrink: 0;
-        }
-
-        .brand-logo {
-            width: 34px; height: 34px; border-radius: 9px; object-fit: cover;
-            border: 1px solid var(--border); background: var(--bg-elevated); flex-shrink: 0;
-        }
-
+        .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 16px var(--accent); flex-shrink: 0; }
+        .brand-logo { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; border: 1px solid var(--border); background: var(--bg-elevated); flex-shrink: 0; }
         .brand h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
         .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-
-        .key-box {
-            display: flex; align-items: center; gap: 8px;
-            background: var(--bg-card); border: 1px solid var(--border);
-            padding: 8px 12px; border-radius: 12px;
-        }
-
-        .key-input {
-            background: var(--bg-elevated); border: 1px solid var(--border);
-            color: var(--text); padding: 9px 12px; border-radius: 8px;
-            font-size: 13px; width: 190px; outline: none;
-        }
-
+        .key-box { display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 12px; }
+        .key-input { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 13px; width: 190px; outline: none; }
         .key-input:focus { border-color: var(--accent); }
-
-        .key-btn {
-            background: var(--accent); color: #fff; border: none;
-            padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
-        }
-
+        .key-btn { background: var(--accent); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
         .key-btn.clear { background: rgba(255, 255, 255, 0.08); }
-
         .panel.locked, .tabs.locked { opacity: 0.45; pointer-events: none; user-select: none; }
-
-        .tabs {
-            display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
-            background: var(--bg-card); padding: 8px; border-radius: 14px;
-            border: 1px solid var(--border); backdrop-filter: blur(12px); margin-bottom: 20px;
-        }
-
-        .tab-btn {
-            border: 1px solid transparent; background: transparent; color: var(--muted);
-            padding: 12px 10px; border-radius: 10px; font-size: 13px; font-weight: 600;
-            cursor: pointer; transition: all 0.2s ease;
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-        }
-
+        .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; background: var(--bg-card); padding: 8px; border-radius: 14px; border: 1px solid var(--border); backdrop-filter: blur(12px); margin-bottom: 20px; }
+        .tab-btn { border: 1px solid transparent; background: transparent; color: var(--muted); padding: 12px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
-        .tab-btn.active {
-            color: #fff; background: var(--accent);
-            border-color: rgba(255, 255, 255, 0.15); box-shadow: 0 8px 24px var(--accent-glow);
-        }
-
-        .panel {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: 18px; padding: 24px; backdrop-filter: blur(14px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-        }
-
-        .mode-banner {
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 10px; padding-bottom: 18px; margin-bottom: 18px;
-            border-bottom: 1px solid var(--border);
-        }
-
+        .tab-btn.active { color: #fff; background: var(--accent); border-color: rgba(255, 255, 255, 0.15); box-shadow: 0 8px 24px var(--accent-glow); }
+        .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; backdrop-filter: blur(14px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+        .mode-banner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
         .mode-title { font-size: 17px; font-weight: 700; margin: 0; }
         .mode-desc { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
-
         .search-row { display: flex; gap: 12px; margin-bottom: 12px; }
         .msg-row { display: none; margin-bottom: 12px; }
         .msg-row.visible { display: block; }
-
-        .uid-input, .msg-input {
-            width: 100%; background: var(--bg-elevated); border: 1px solid var(--border);
-            color: var(--text); padding: 14px 16px; border-radius: 12px; font-size: 15px;
-            outline: none; transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
+        .uid-input, .msg-input { width: 100%; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text); padding: 14px 16px; border-radius: 12px; font-size: 15px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
         .uid-input { flex: 1; }
         .msg-input { min-height: 84px; resize: vertical; font-family: inherit; }
-        .uid-input:focus, .msg-input:focus {
-            border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
-        }
-
-        .action-btn {
-            background: var(--accent); color: #fff; border: none; padding: 0 24px;
-            border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
-            transition: transform 0.15s, filter 0.2s; min-width: 135px;
-        }
-
+        .uid-input:focus, .msg-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .action-btn { background: var(--accent); color: #fff; border: none; padding: 0 24px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: transform 0.15s, filter 0.2s; min-width: 135px; }
         .action-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
         .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .coming-soon-banner {
-            display: flex; align-items: center; gap: 10px;
-            background: linear-gradient(90deg, rgba(59, 130, 246, 0.16), rgba(16, 185, 129, 0.14));
-            border: 1px solid rgba(148, 163, 184, 0.24); border-left: 4px solid var(--accent);
-            border-radius: 12px; padding: 12px 15px; margin-bottom: 14px;
-            font-size: 14px; font-weight: 800; color: #f8fafc;
-        }
-
-        .coming-soon-dot {
-            width: 9px; height: 9px; border-radius: 50%;
-            background: var(--accent); box-shadow: 0 0 12px var(--accent); flex-shrink: 0;
-        }
-
-        .toolbar-row {
-            display: flex; justify-content: space-between; align-items: center;
-            gap: 10px; margin-bottom: 14px; min-height: 30px;
-        }
-
+        .coming-soon-banner { display: flex; align-items: center; gap: 10px; background: linear-gradient(90deg, rgba(59, 130, 246, 0.16), rgba(16, 185, 129, 0.14)); border: 1px solid rgba(148, 163, 184, 0.24); border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px 15px; margin-bottom: 14px; font-size: 14px; font-weight: 800; color: #f8fafc; }
+        .coming-soon-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); flex-shrink: 0; }
+        .toolbar-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; min-height: 30px; }
         .status-note { color: var(--muted); font-size: 13px; word-break: break-word; }
-
-        .copy-btn {
-            background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border);
-            padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
-            cursor: pointer; margin-left: auto;
-        }
-
+        .copy-btn { background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: auto; }
         .copy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .section-block {
-            display: none; background: var(--bg-elevated); border: 1px solid var(--border);
-            border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
-        }
-
+        .section-block { display: none; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
         .section-block.visible { display: block; }
         .section-head { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
-
         .profile-row { display: flex; gap: 14px; align-items: center; flex-wrap: nowrap; }
-        .profile-row .extracted-list {
-            flex: 1; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        }
-
+        .profile-row .extracted-list { flex: 1; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
         .avatar-wrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
-
-        .account-avatar {
-            width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
-            border: 2px solid var(--accent); background: #131b2e; flex-shrink: 0;
-            position: relative; z-index: 2;
-        }
-
-        .avatar-fallback {
-            position: absolute; inset: 0; z-index: 1; border-radius: 50%;
-            display: grid; place-items: center; font-weight: 800; font-size: 20px;
-            background: #ea580c; color: #fff; border: 2px solid var(--accent);
-        }
-
-        .field-card {
-            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
-            border-radius: 10px; padding: 10px 12px;
-        }
-
+        .account-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #131b2e; flex-shrink: 0; position: relative; z-index: 2; }
+        .avatar-fallback { position: absolute; inset: 0; z-index: 1; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 20px; background: #ea580c; color: #fff; border: 2px solid var(--accent); }
+        .field-card { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
         .field-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
         .field-val { font-size: 14px; font-weight: 700; color: var(--text); word-break: break-word; }
-
-        .friend-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 10px; margin-top: 12px;
-        }
-
-        .friend-card {
-            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
-            border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
-        }
-
-        .friend-top {
-            display: flex; justify-content: space-between; align-items: center;
-            gap: 8px; font-size: 11px; color: var(--muted);
-        }
-
+        .friend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+        .friend-card { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+        .friend-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
         .friend-uid { font-family: ui-monospace, monospace; color: #93c5fd; font-weight: 600; }
         .friend-name { font-size: 13px; font-weight: 700; color: var(--text); word-break: break-word; }
         .friend-meta { font-size: 11px; color: var(--muted); word-break: break-word; }
-
-        .extracted-list {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;
-        }
-
-        .corner-credit {
-            position: fixed; right: 18px; bottom: 14px; font-size: 16px; font-weight: 800;
-            color: #f8fafc; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75); pointer-events: none; z-index: 20;
-        }
-
+        .extracted-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+        .corner-credit { position: fixed; right: 18px; bottom: 14px; font-size: 16px; font-weight: 800; color: #f8fafc; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75); pointer-events: none; z-index: 20; }
         @media (max-width: 900px) {
             .tabs { grid-template-columns: repeat(2, 1fr); }
             .search-row { flex-direction: column; }
@@ -248,7 +104,6 @@
                     <p>VPNLE GİRİŞ YAPINIZ YOKSA APİLER HATA VEREBİLİR !</p>
                 </div>
             </div>
-
             <div class="key-box">
                 <input type="password" id="keyInput" class="key-input" placeholder="Key girin..." onkeydown="if (event.key === 'Enter') verifyKey()">
                 <button class="key-btn" onclick="verifyKey()">Giriş</button>
@@ -272,27 +127,22 @@
                     <p class="mode-desc" id="modeDesc">Hedef Oyuncunun Bilgileri.</p>
                 </div>
             </div>
-
             <div class="search-row">
                 <input type="text" id="fromUidInput" class="uid-input" placeholder="Gönderen UID (From)..." style="display:none;" disabled onkeydown="if (event.key === 'Enter') runQuery()">
                 <input type="text" id="uidInput" class="uid-input" placeholder="UID girin ve Enter'a basın..." disabled onkeydown="if (event.key === 'Enter' && activeTab !== 'sendnotif') runQuery()">
                 <button id="actionBtn" class="action-btn" disabled onclick="runQuery()">Sorgula</button>
             </div>
-
             <div class="msg-row" id="msgRow">
                 <textarea id="msgInput" class="msg-input" placeholder="Gönderilecek mesajı yazın..." disabled></textarea>
             </div>
-
             <div class="coming-soon-banner">
                 <span class="coming-soon-dot"></span>
                 <span>Cihaz Ban Geçici Olarak Bakımdadır.</span>
             </div>
-
             <div class="toolbar-row">
                 <span class="status-note" id="statusMsg">UID Yazınız.</span>
                 <button class="copy-btn" id="copyBtn" disabled onclick="copyResult()">Çıktıyı Kopyala</button>
             </div>
-
             <div class="section-block" id="summaryBlock"></div>
             <div class="section-block" id="accountBlock"></div>
             <div class="section-block" id="googleBlock"></div>
@@ -368,11 +218,7 @@
                     if (!silent) setStatus('Başarısız');
                 }
             } catch {
-                if (silent && verifiedKey) {
-                    setLockedState(true);
-                    setStatus('UID Yazınız.');
-                    return;
-                }
+                if (silent && verifiedKey) { setLockedState(true); setStatus('UID Yazınız.'); return; }
                 setLockedState(false);
                 if (!silent) setStatus('Başarısız');
             }
@@ -411,18 +257,14 @@
             return s.startsWith('http://') ? s.replace('http://', 'https://') : s;
         }
 
-        function uint32ToIpv4(val) {
-            const n = Number(val);
-            if (!Number.isFinite(n) || n <= 0) return null;
-            const u = n >>> 0;
-            return `${(u >>> 24) & 255}.${(u >>> 16) & 255}.${(u >>> 8) & 255}.${u & 255}`;
-        }
-
         function parseJsonIfString(val) {
             if (typeof val !== 'string') return val;
             const trimmed = val.trim();
             if (!trimmed) return val;
-            try { return JSON.parse(trimmed); } catch { return val; }
+            const normalized = trimmed
+                .replace(/:\s*(doğru|dogru)\b/gi, ': true')
+                .replace(/:\s*(yanlış|yanlis)\b/gi, ': false');
+            try { return JSON.parse(normalized); } catch { return val; }
         }
 
         function isHtmlErrorPage(val) {
@@ -463,12 +305,7 @@
 
         function renderCards(pairs) {
             return `<div class="extracted-list">${
-                pairs.map(([k, v]) => `
-                    <div class="field-card">
-                        <div class="field-label">${escapeHtml(k)}</div>
-                        <div class="field-val">${escapeHtml(v)}</div>
-                    </div>
-                `).join('')
+                pairs.map(([k, v]) => `<div class="field-card"><div class="field-label">${escapeHtml(k)}</div><div class="field-val">${escapeHtml(v)}</div></div>`).join('')
             }</div>`;
         }
 
@@ -482,9 +319,8 @@
 
         function pickAvatarUrl(d, profil, o, googleObj) {
             const candidates = [
-                d?.header, d?.avatar, d?.avatar_url, d?.profile_pic,
-                profil?.başlık?.url, profil?.avatar, profil?.icon,
-                o?.header, o?.avatar, o?.avatar_url, o?.picture,
+                o?.header, o?.header2, d?.header, d?.header2,
+                d?.avatar_url, d?.profile_pic, profil?.başlık?.url,
                 googleObj?.picture, googleObj?.resim
             ];
             for (const u of candidates) {
@@ -495,10 +331,9 @@
         }
 
         function resolveOnlineState(d, o) {
-            const pool = [o, o?.data, o?.result, o?.status_info, d, d?.profil].filter(x => x && typeof x === 'object');
+            const pool = [o, o?.data, o?.veri, o?.result, o?.status_info, d, d?.profil].filter(x => x && typeof x === 'object');
             let flag = null;
             let statusLabel = '';
-
             for (const obj of pool) {
                 const raw = obj.çevrimiçi ?? obj.online ?? obj.is_online ?? obj.in_game ?? obj.ingame ?? obj.is_playing ?? obj.playing;
                 if (raw !== undefined && raw !== null) {
@@ -513,19 +348,16 @@
                 const st = obj.durum ?? obj.status ?? obj.state ?? obj.status_text ?? obj.game_status;
                 if (hasValue(st) && !statusLabel) statusLabel = String(st).trim();
             }
-
             const stLower = statusLabel.toLowerCase();
             const isOnline = flag === true || ['oyunda', 'online', 'aktif', 'in_game', 'in game', 'playing', 'room'].some(k => stLower.includes(k));
-            return { isOnline, statusLabel };
+            return { isOnline };
         }
 
         function splitFriendStream(rawText) {
             const cleaned = String(rawText || '').replace(/\r?\n+/g, ' ').replace(/^-+\s*|\s*-+$/g, '').trim();
             if (!cleaned) return { accountUid: '', accountCountry: '', entries: [] };
-
             const summaryMatch = cleaned.match(/(total\s+\d+(?:\s*\|\s*mutual\s+\d+)?(?:\s*\|\s*following\s+\d+)?)\s*-*\s*$/i);
             const body = summaryMatch ? cleaned.slice(0, summaryMatch.index).trim() : cleaned;
-
             let accountUid = '', accountCountry = '', restBody = body;
             const accountMatch = body.match(/^ACCOUNT\s*:\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*(.+?)(?=\s+-+\s+\d{6,12}\b|\s+\d{6,12}\s+|$)/i);
             if (accountMatch) {
@@ -534,18 +366,15 @@
                 if (countryMatch) accountCountry = countryMatch[1];
                 restBody = body.slice(accountMatch[0].length).trim();
             }
-
             const uidMatches = [...restBody.matchAll(/(?:^|\s+-+\s+|\s+)(\d{6,12})(?=\s+\S)/g)];
             const entries = [];
-            if (uidMatches.length > 0) {
-                for (let i = 0; i < uidMatches.length; i++) {
-                    const m = uidMatches[i];
-                    const uid = m[1];
-                    const start = m.index + m[0].lastIndexOf(uid) + uid.length;
-                    const end = i + 1 < uidMatches.length ? uidMatches[i + 1].index + uidMatches[i + 1][0].lastIndexOf(uidMatches[i + 1][1]) : restBody.length;
-                    const piece = restBody.slice(start, end).replace(/^\s+|\s+-\s*$/g, '').trim();
-                    if (piece && !/^total\s+\d+/i.test(piece)) entries.push(`${uid} ${piece}`);
-                }
+            for (let i = 0; i < uidMatches.length; i++) {
+                const m = uidMatches[i];
+                const uid = m[1];
+                const start = m.index + m[0].lastIndexOf(uid) + uid.length;
+                const end = i + 1 < uidMatches.length ? uidMatches[i + 1].index + uidMatches[i + 1][0].lastIndexOf(uidMatches[i + 1][1]) : restBody.length;
+                const piece = restBody.slice(start, end).replace(/^\s+|\s+-\s*$/g, '').trim();
+                if (piece && !/^total\s+\d+/i.test(piece)) entries.push(`${uid} ${piece}`);
             }
             return { accountUid, accountCountry, entries };
         }
@@ -556,7 +385,6 @@
             const uid = uidMatch ? uidMatch[1] : '';
             let rest = uidMatch ? uidMatch[2].trim() : text;
             let statusPart = '', countryPart = '';
-
             const stMatch = rest.match(/(?:\s+|\b)(friend,\s*following|friend\s+online|friend|following|bit64|bit32|online|offline)\s*$/i);
             if (stMatch) {
                 statusPart = stMatch[1].replace(/\s+/g, ' ').trim();
@@ -571,22 +399,14 @@
             const fBlock = document.getElementById('friendBlock');
             const { accountUid, accountCountry, entries } = splitFriendStream(text);
             if (!accountUid && !accountCountry && !entries.length) return renderStatusCard('Arkadaş Listesi', 'Başarısız');
-
             const friends = entries.map(parseSingleFriendEntry);
             const headerCards = [];
             if (hasValue(accountUid)) headerCards.push(['Hesap UID', accountUid]);
             if (hasValue(accountCountry)) headerCards.push(['Ülke', accountCountry]);
             headerCards.push(['Listelenen Kişi', String(friends.length)]);
-
             const friendsHtml = friends.length
-                ? `<div class="friend-grid">${friends.map((f, idx) => `
-                    <div class="friend-card">
-                        <div class="friend-top"><span>#${idx + 1}</span><span class="friend-uid">${escapeHtml(f.uid || '—')}</span></div>
-                        <div class="friend-name">${escapeHtml(f.name)}</div>
-                        ${f.meta ? `<div class="friend-meta">${escapeHtml(f.meta)}</div>` : ''}
-                    </div>`).join('')}</div>`
+                ? `<div class="friend-grid">${friends.map((f, idx) => `<div class="friend-card"><div class="friend-top"><span>#${idx + 1}</span><span class="friend-uid">${escapeHtml(f.uid || '—')}</span></div><div class="friend-name">${escapeHtml(f.name)}</div>${f.meta ? `<div class="friend-meta">${escapeHtml(f.meta)}</div>` : ''}</div>`).join('')}</div>`
                 : `<div class="status-note" style="margin-top:10px;">Kayıtlı arkadaş bulunamadı.</div>`;
-
             fBlock.innerHTML = `<div class="section-head">Arkadaş Listesi</div>${renderCards(headerCards)}${friendsHtml}`;
             fBlock.classList.add('visible');
             lastPlainCopyText = friends.map((f, i) => `${i + 1}. ${f.name} (${f.uid})`).join('\n');
@@ -648,38 +468,38 @@
             const oda = d?.oda && typeof d.oda === 'object' ? d.oda : {};
             const googleObj = parseJsonIfString(findFieldDeep(parsed, 'google'));
 
-            const o = onlineData?.veri && typeof onlineData.veri === 'object'
-                ? onlineData.veri
-                : (onlineData && typeof onlineData === 'object' ? onlineData : {});
+            const o = onlineData?.data && typeof onlineData.data === 'object'
+                ? onlineData.data
+                : (onlineData?.veri && typeof onlineData.veri === 'object'
+                    ? onlineData.veri
+                    : (onlineData && typeof onlineData === 'object' ? onlineData : {}));
             const oRol = o?.profil?.RolBilgisi || o?.RolBilgisi || {};
-            const oRoom = o?.oda && typeof o.oda === 'object' ? o.oda : (o?.room && typeof o.room === 'object' ? o.room : {});
+            const oRoom = o?.room && typeof o.room === 'object'
+                ? o.room
+                : (o?.oda && typeof o.oda === 'object' ? o.oda : {});
 
             if (tabKey === 'baseinfo') {
-                const nick = rol.NickName || d.NickName || oRol.NickName || o.NickName || findFieldDeep(parsed, 'NickName') || d.nick || '';
-                const { isOnline, statusLabel } = resolveOnlineState(d, o);
-                const statusText = isOnline
-                    ? (statusLabel ? `Aktif (${statusLabel})` : 'Aktif')
-                    : (statusLabel || (onlineData ? 'Çevrimdışı' : "API'de yok"));
+                const nick =
+                    rol.NickName || d.NickName || oRol.NickName || o.NickName ||
+                    findFieldDeep(parsed, 'NickName') || o.nick || d.nick || '';
 
-                const roomName = oRoom.isim ?? oRoom.name ?? o.room_name ?? o.oda_adi ?? o.roomName ?? oda.isim;
-                const curPlayers = oRoom.current_players ?? oRoom.players ?? oda.current_players ?? '?';
-                const maxPlayers = oRoom.maks_oyuncu ?? oRoom.max_players ?? oda.maks_oyuncu ?? '?';
-                const roomText = roomName
-                    ? (isOnline ? `${roomName} (${curPlayers}/${maxPlayers})` : String(roomName))
-                    : (isOnline ? 'Odada / Lobide' : (onlineData ? 'Odada değil' : "API'de yok"));
+                const { isOnline } = resolveOnlineState(d, o);
+                const statusText = isOnline ? 'Aktif' : 'Çevrimdışı';
 
-                const rawIp = d.SonGirişIP ?? d.SonGirisIP ?? d.last_login_ip ?? findFieldDeep(parsed, 'SonGirişIP') ?? findFieldDeep(parsed, 'last_login_ip');
-                const ipv4 = uint32ToIpv4(rawIp);
-                const ipText = ipv4 ? `${ipv4} (${rawIp})` : (hasValue(rawIp) && String(rawIp) !== '0' ? String(rawIp) : 'Yok');
+                const roomOwnerUid =
+                    oRoom.owner_uid ?? oRoom.ownerUid ?? oRoom.host_uid ??
+                    (oRoom.is_host === true ? (oRoom.id ?? oRoom.raw?.roomID ?? o.uin ?? parsed.uid) : '') ??
+                    oda.owner_uid ?? '';
+                const roomText = hasValue(roomOwnerUid) ? String(roomOwnerUid).trim() : 'Yok';
 
                 const summaryEntries = [];
                 if (hasValue(nick)) summaryEntries.push(['Hesap Adı', String(nick)]);
-                summaryEntries.push(['Aktiflik', statusText], ['Oda', roomText], ['Son Giriş IP', ipText]);
+                summaryEntries.push(['Aktiflik', statusText], ['Oda', roomText]);
 
                 const avatarUrl = pickAvatarUrl(d, profil, o, googleObj);
                 const initial = escapeHtml((String(nick || 'X').trim()[0] || 'X').toUpperCase());
                 const avatarHtml = avatarUrl
-                    ? `<div class="avatar-wrap"><img class="account-avatar" src="${escapeHtml(avatarUrl)}" alt="Profil Fotoğrafı" onerror="this.remove();"><span class="avatar-fallback">${initial}</span></div>`
+                    ? `<div class="avatar-wrap"><img class="account-avatar" src="${escapeHtml(avatarUrl)}" alt="Profil Fotoğrafı" referrerpolicy="no-referrer" onerror="this.remove();"><span class="avatar-fallback">${initial}</span></div>`
                     : `<div class="avatar-wrap"><span class="avatar-fallback">${initial}</span></div>`;
 
                 const sBlock = document.getElementById('summaryBlock');
