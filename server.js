@@ -71,6 +71,19 @@ function buildForceAddUrl(fromUid, toUid) {
   return `${FORCEADD_API_URL.replace('from=&to=', `from=${cleanFrom}&to=${cleanTo}`)}`;
 }
 
+function parseUpstreamText(rawText) {
+  const trimmed = String(rawText ?? '').trim();
+  if (!trimmed) return '';
+  const normalized = trimmed
+    .replace(/:\s*(doğru|dogru)\b/gi, ': true')
+    .replace(/:\s*(yanlış|yanlis)\b/gi, ': false');
+  try {
+    return JSON.parse(normalized);
+  } catch {
+    return rawText;
+  }
+}
+
 async function forwardGet(targetUrl, res) {
   const apiRes = await fetch(targetUrl, {
     method: 'GET',
@@ -82,17 +95,13 @@ async function forwardGet(targetUrl, res) {
   });
 
   const rawText = await apiRes.text();
-  let parsedData;
-  try {
-    parsedData = JSON.parse(rawText);
-  } catch {
-    parsedData = rawText;
-  }
+  const parsedData = parseUpstreamText(rawText);
 
   const upstreamOk =
     apiRes.ok &&
     !(parsedData && typeof parsedData === 'object' && (
       parsedData.ok === false ||
+      (parsedData.code !== undefined && parsedData.code !== 0) ||
       (parsedData.kod !== undefined && parsedData.kod !== 0)
     ));
 
@@ -114,9 +123,7 @@ async function forwardGet(targetUrl, res) {
 app.get('/api/baseinfo/:uid', checkApiKey, async (req, res) => {
   try {
     const uid = encodeURIComponent(String(req.params.uid || '').trim());
-    if (!uid) {
-      return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
-    }
+    if (!uid) return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     return await forwardGet(`${BASEINFO_API_URL}${uid}`, res);
   } catch (err) {
     return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
@@ -126,9 +133,7 @@ app.get('/api/baseinfo/:uid', checkApiKey, async (req, res) => {
 app.get('/api/online/:uid', checkApiKey, async (req, res) => {
   try {
     const uid = encodeURIComponent(String(req.params.uid || '').trim());
-    if (!uid) {
-      return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
-    }
+    if (!uid) return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     return await forwardGet(`${ONLINE_API_URL}${uid}`, res);
   } catch (err) {
     return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
@@ -138,9 +143,7 @@ app.get('/api/online/:uid', checkApiKey, async (req, res) => {
 app.get('/api/friend/:uid', checkApiKey, async (req, res) => {
   try {
     const uid = encodeURIComponent(String(req.params.uid || '').trim());
-    if (!uid) {
-      return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
-    }
+    if (!uid) return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     return await forwardGet(`${FRIEND_API_URL}${uid}`, res);
   } catch (err) {
     return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
@@ -150,9 +153,7 @@ app.get('/api/friend/:uid', checkApiKey, async (req, res) => {
 app.get('/api/kick/:uid', checkApiKey, async (req, res) => {
   try {
     const uid = encodeURIComponent(String(req.params.uid || '').trim());
-    if (!uid) {
-      return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
-    }
+    if (!uid) return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     return await forwardGet(`${KICK_API_URL}${uid}`, res);
   } catch (err) {
     return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
@@ -162,9 +163,7 @@ app.get('/api/kick/:uid', checkApiKey, async (req, res) => {
 app.get('/api/bandev/:uid', checkApiKey, async (req, res) => {
   try {
     const uid = encodeURIComponent(String(req.params.uid || '').trim());
-    if (!uid) {
-      return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
-    }
+    if (!uid) return res.status(400).json({ ok: false, message: 'UID zorunludur.' });
     return await forwardGet(`${BANDEV_API_URL}${uid}`, res);
   } catch (err) {
     return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
@@ -175,14 +174,9 @@ app.get('/api/sendnotif', checkApiKey, async (req, res) => {
   try {
     const uid = String(req.query.uid || '').trim();
     const text = String(req.query.text || '').trim();
-
     if (!uid || !text) {
-      return res.status(400).json({
-        ok: false,
-        message: 'UID ve mesaj metni zorunludur.'
-      });
+      return res.status(400).json({ ok: false, message: 'UID ve mesaj metni zorunludur.' });
     }
-
     const targetUrl = `${SENDNOTIF_API_URL}${encodeURIComponent(uid)}&text=${encodeURIComponent(text)}`;
     return await forwardGet(targetUrl, res);
   } catch (err) {
@@ -194,16 +188,10 @@ app.get('/api/forceadd', checkApiKey, async (req, res) => {
   try {
     const fromUid = String(req.query.from || '').trim();
     const toUid = String(req.query.to || '').trim();
-
     if (!fromUid || !toUid) {
-      return res.status(400).json({
-        ok: false,
-        message: 'Gönderen (from) ve hedef (to) UID zorunludur.'
-      });
+      return res.status(400).json({ ok: false, message: 'Gönderen (from) ve hedef (to) UID zorunludur.' });
     }
-
-    const targetUrl = buildForceAddUrl(fromUid, toUid);
-    return await forwardGet(targetUrl, res);
+    return await forwardGet(buildForceAddUrl(fromUid, toUid), res);
   } catch (err) {
     return res.status(502).json({ ok: false, message: err?.message || 'Dış servis hatası' });
   }
