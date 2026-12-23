@@ -37,12 +37,8 @@
         .wrapper { max-width: 960px; margin: 0 auto; }
 
         .top-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 24px;
+            display: flex; flex-wrap: wrap; justify-content: space-between;
+            align-items: center; gap: 12px; margin-bottom: 24px;
         }
 
         .brand { display: flex; align-items: center; gap: 12px; }
@@ -183,9 +179,18 @@
             flex: 1; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         }
 
+        .avatar-wrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+
         .account-avatar {
             width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
             border: 2px solid var(--accent); background: #131b2e; flex-shrink: 0;
+            position: relative; z-index: 2;
+        }
+
+        .avatar-fallback {
+            position: absolute; inset: 0; z-index: 1; border-radius: 50%;
+            display: grid; place-items: center; font-weight: 800; font-size: 20px;
+            background: #ea580c; color: #fff; border: 2px solid var(--accent);
         }
 
         .field-card {
@@ -475,6 +480,45 @@
             setStatus('');
         }
 
+        function pickAvatarUrl(d, profil, o, googleObj) {
+            const candidates = [
+                d?.header, d?.avatar, d?.avatar_url, d?.profile_pic,
+                profil?.başlık?.url, profil?.avatar, profil?.icon,
+                o?.header, o?.avatar, o?.avatar_url, o?.picture,
+                googleObj?.picture, googleObj?.resim
+            ];
+            for (const u of candidates) {
+                const norm = normalizeUrl(u);
+                if (norm) return norm;
+            }
+            return '';
+        }
+
+        function resolveOnlineState(d, o) {
+            const pool = [o, o?.data, o?.result, o?.status_info, d, d?.profil].filter(x => x && typeof x === 'object');
+            let flag = null;
+            let statusLabel = '';
+
+            for (const obj of pool) {
+                const raw = obj.çevrimiçi ?? obj.online ?? obj.is_online ?? obj.in_game ?? obj.ingame ?? obj.is_playing ?? obj.playing;
+                if (raw !== undefined && raw !== null) {
+                    if (typeof raw === 'boolean') flag = raw;
+                    else if (typeof raw === 'number') flag = raw === 1;
+                    else {
+                        const s = String(raw).trim().toLowerCase();
+                        if (['1', 'true', 'yes', 'evet', 'doğru', 'dogru', 'online', 'ingame', 'in_game', 'playing'].includes(s)) flag = true;
+                        else if (['0', 'false', 'no', 'hayır', 'hayir', 'offline', 'çevrimdışı', 'cevrimdisi'].includes(s)) flag = false;
+                    }
+                }
+                const st = obj.durum ?? obj.status ?? obj.state ?? obj.status_text ?? obj.game_status;
+                if (hasValue(st) && !statusLabel) statusLabel = String(st).trim();
+            }
+
+            const stLower = statusLabel.toLowerCase();
+            const isOnline = flag === true || ['oyunda', 'online', 'aktif', 'in_game', 'in game', 'playing', 'room'].some(k => stLower.includes(k));
+            return { isOnline, statusLabel };
+        }
+
         function splitFriendStream(rawText) {
             const cleaned = String(rawText || '').replace(/\r?\n+/g, ' ').replace(/^-+\s*|\s*-+$/g, '').trim();
             if (!cleaned) return { accountUid: '', accountCountry: '', entries: [] };
@@ -612,18 +656,17 @@
 
             if (tabKey === 'baseinfo') {
                 const nick = rol.NickName || d.NickName || oRol.NickName || o.NickName || findFieldDeep(parsed, 'NickName') || d.nick || '';
-                const onlineRaw = o.çevrimiçi ?? o.online ?? o.is_online ?? d.çevrimiçi ?? d.online;
-                const rawStatus = o.durum ?? o.status ?? d.durum;
-                const isOnline = onlineRaw === true || onlineRaw === 1 || onlineRaw === 'doğru' || onlineRaw === 'true' || rawStatus === 'oyunda' || rawStatus === 'online';
+                const { isOnline, statusLabel } = resolveOnlineState(d, o);
+                const statusText = isOnline
+                    ? (statusLabel ? `Aktif (${statusLabel})` : 'Aktif')
+                    : (statusLabel || (onlineData ? 'Çevrimdışı' : "API'de yok"));
 
-                const statusText = onlineData
-                    ? (isOnline ? (rawStatus ? `Aktif (${rawStatus})` : 'Aktif') : (rawStatus || 'Çevrimdışı'))
-                    : (isOnline ? (rawStatus ? `Aktif (${rawStatus})` : 'Aktif') : (rawStatus || "API'de yok"));
-
-                const roomName = oRoom.isim ?? oRoom.name ?? o.room_name ?? o.oda_adi ?? oda.isim;
+                const roomName = oRoom.isim ?? oRoom.name ?? o.room_name ?? o.oda_adi ?? o.roomName ?? oda.isim;
                 const curPlayers = oRoom.current_players ?? oRoom.players ?? oda.current_players ?? '?';
                 const maxPlayers = oRoom.maks_oyuncu ?? oRoom.max_players ?? oda.maks_oyuncu ?? '?';
-                const roomText = roomName ? (isOnline ? `${roomName} (${curPlayers}/${maxPlayers})` : String(roomName)) : (onlineData ? 'Odada değil' : "API'de yok");
+                const roomText = roomName
+                    ? (isOnline ? `${roomName} (${curPlayers}/${maxPlayers})` : String(roomName))
+                    : (isOnline ? 'Odada / Lobide' : (onlineData ? 'Odada değil' : "API'de yok"));
 
                 const rawIp = d.SonGirişIP ?? d.SonGirisIP ?? d.last_login_ip ?? findFieldDeep(parsed, 'SonGirişIP') ?? findFieldDeep(parsed, 'last_login_ip');
                 const ipv4 = uint32ToIpv4(rawIp);
@@ -633,8 +676,12 @@
                 if (hasValue(nick)) summaryEntries.push(['Hesap Adı', String(nick)]);
                 summaryEntries.push(['Aktiflik', statusText], ['Oda', roomText], ['Son Giriş IP', ipText]);
 
-                const avatarUrl = normalizeUrl(d.header || profil?.başlık?.url || googleObj?.picture || googleObj?.resim || '');
-                const avatarHtml = avatarUrl ? `<img class="account-avatar" src="${escapeHtml(avatarUrl)}" alt="Profil Fotoğrafı" onerror="this.style.display='none'">` : '';
+                const avatarUrl = pickAvatarUrl(d, profil, o, googleObj);
+                const initial = escapeHtml((String(nick || 'X').trim()[0] || 'X').toUpperCase());
+                const avatarHtml = avatarUrl
+                    ? `<div class="avatar-wrap"><img class="account-avatar" src="${escapeHtml(avatarUrl)}" alt="Profil Fotoğrafı" onerror="this.remove();"><span class="avatar-fallback">${initial}</span></div>`
+                    : `<div class="avatar-wrap"><span class="avatar-fallback">${initial}</span></div>`;
+
                 const sBlock = document.getElementById('summaryBlock');
                 sBlock.innerHTML = `<div class="section-head">Özet</div><div class="profile-row">${avatarHtml}${renderCards(summaryEntries)}</div>`;
                 sBlock.classList.add('visible');
