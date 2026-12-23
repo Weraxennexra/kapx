@@ -380,14 +380,6 @@
             flex-shrink: 0;
         }
 
-        .fields-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-            gap: 10px;
-            flex: 1;
-            min-width: 220px;
-        }
-
         .field-card {
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid var(--border);
@@ -573,6 +565,7 @@
                 <button class="copy-btn" id="copyBtn" disabled onclick="copyResult()">Çıktıyı Kopyala</button>
             </div>
 
+            <div class="section-block" id="summaryBlock"></div>
             <div class="section-block" id="accountBlock"></div>
             <div class="section-block" id="googleBlock"></div>
             <div class="section-block" id="facebookBlock"></div>
@@ -709,7 +702,7 @@
         }
 
         function hideAllBlocks() {
-            for (const id of ['accountBlock', 'googleBlock', 'facebookBlock', 'deviceBlock', 'friendBlock', 'notifBlock']) {
+            for (const id of ['summaryBlock', 'accountBlock', 'googleBlock', 'facebookBlock', 'deviceBlock', 'friendBlock', 'notifBlock']) {
                 const el = document.getElementById(id);
                 el.classList.remove('visible');
                 el.innerHTML = '';
@@ -738,6 +731,19 @@
 
         function hasValue(val) {
             return val !== undefined && val !== null && String(val).trim() !== '';
+        }
+
+        function normalizeUrl(url) {
+            if (!hasValue(url)) return '';
+            const s = String(url).trim();
+            return s.startsWith('http://') ? s.replace('http://', 'https://') : s;
+        }
+
+        function uint32ToIpv4(val) {
+            const n = Number(val);
+            if (!Number.isFinite(n) || n <= 0) return null;
+            const u = n >>> 0;
+            return `${(u >>> 24) & 255}.${(u >>> 16) & 255}.${(u >>> 8) & 255}.${u & 255}`;
         }
 
         function parseJsonIfString(val) {
@@ -1072,17 +1078,58 @@
             }
 
             const copyLines = [];
+            const d = parsed?.veri && typeof parsed.veri === 'object' ? parsed.veri : parsed;
+            const profil = d?.profil && typeof d.profil === 'object' ? d.profil : {};
+            const rol = profil?.RolBilgisi && typeof profil.RolBilgisi === 'object'
+                ? profil.RolBilgisi
+                : (d?.RolBilgisi && typeof d.RolBilgisi === 'object' ? d.RolBilgisi : {});
+            const oda = d?.oda && typeof d.oda === 'object' ? d.oda : {};
+            const googleRaw = findFieldDeep(parsed, 'google');
+            const googleObj = parseJsonIfString(googleRaw);
 
-            const countryVal = findFieldDeep(parsed, 'Ülke') ?? findFieldDeep(parsed, 'country');
+            // Özet (UID Lookup): Profil Fotoğrafı, Hesap Adı, Aktiflik, Oda, Son Giriş IP
+            if (tabKey === 'baseinfo') {
+                const nick = rol.NickName || d.nick || findFieldDeep(parsed, 'uname') || '';
+                const onlineRaw = d.çevrimiçi ?? d.online;
+                const isOnline = onlineRaw === true || onlineRaw === 'doğru' || onlineRaw === 'true' || d.durum === 'oyunda';
+                const statusText = isOnline
+                    ? (d.durum ? `Aktif (${d.durum})` : 'Aktif')
+                    : (d.durum || 'API\'de yok');
+                const roomText = isOnline && oda.isim
+                    ? `${oda.isim} (${oda.current_players ?? '?'}/${oda.maks_oyuncu ?? '?'})`
+                    : (oda.isim || 'API\'de yok');
+
+                const rawIp = d.SonGirişIP ?? findFieldDeep(parsed, 'last_login_ip');
+                const ipv4 = uint32ToIpv4(rawIp);
+                const ipText = ipv4 ? `${ipv4} (${rawIp})` : (hasValue(rawIp) ? String(rawIp) : 'Yok');
+
+                const summaryEntries = [];
+                if (hasValue(nick)) summaryEntries.push(['Hesap Adı', String(nick)]);
+                summaryEntries.push(['Aktiflik', statusText]);
+                summaryEntries.push(['Oda', roomText]);
+                summaryEntries.push(['Son Giriş IP', ipText]);
+
+                const summaryAvatar = normalizeUrl(
+                    d.header || profil?.başlık?.url || googleObj?.picture || googleObj?.resim || ''
+                );
+                const avatarHtml = summaryAvatar
+                    ? `<img class="account-avatar" src="${escapeHtml(summaryAvatar)}" alt="Profil Fotoğrafı" onerror="this.style.display='none'">`
+                    : '';
+
+                const sBlock = document.getElementById('summaryBlock');
+                sBlock.innerHTML = `<div class="section-head">Özet</div><div class="profile-row">${avatarHtml}${renderCards(summaryEntries)}</div>`;
+                sBlock.classList.add('visible');
+                summaryEntries.forEach(([k, v]) => copyLines.push(`Özet ${k}: ${v}`));
+            }
+
+            const countryVal = findFieldDeep(parsed, 'Ülke') ?? findFieldDeep(parsed, 'country') ?? profil.ülke;
             const unameVal = findFieldDeep(parsed, 'uname');
+            const uinVal = d.Uin ?? parsed.normalized_uid ?? parsed.query_uid;
 
             const accountEntries = [];
-            if (hasValue(countryVal)) {
-                accountEntries.push(['Ülke', String(countryVal)]);
-            }
-            if (hasValue(unameVal)) {
-                accountEntries.push(['Kullanıcı Adı', String(unameVal)]);
-            }
+            if (hasValue(uinVal)) accountEntries.push(['UID', String(uinVal)]);
+            if (hasValue(countryVal)) accountEntries.push(['Ülke', String(countryVal)]);
+            if (hasValue(unameVal)) accountEntries.push(['Kullanıcı Adı', String(unameVal)]);
 
             if (accountEntries.length) {
                 const aBlock = document.getElementById('accountBlock');
@@ -1091,8 +1138,6 @@
                 accountEntries.forEach(([k, v]) => copyLines.push(`${k}: ${v}`));
             }
 
-            const googleRaw = findFieldDeep(parsed, 'google');
-            const googleObj = parseJsonIfString(googleRaw);
             if (googleObj && typeof googleObj === 'object') {
                 const gBlock = document.getElementById('googleBlock');
                 const gEntries = [];
@@ -1123,9 +1168,9 @@
                         seenKeys.add(k);
                     }
                 }
-                const avatarUrl = googleObj.resim || googleObj.picture;
+                const avatarUrl = normalizeUrl(googleObj.resim || googleObj.picture);
                 const avatar = hasValue(avatarUrl)
-                    ? `<img class="account-avatar" src="${escapeHtml(String(avatarUrl))}" alt="resim" onerror="this.style.display='none'">`
+                    ? `<img class="account-avatar" src="${escapeHtml(avatarUrl)}" alt="resim" onerror="this.style.display='none'">`
                     : '';
                 gBlock.innerHTML = `<div class="section-head">Google</div><div class="profile-row">${avatar}${renderCards(gEntries)}</div>`;
                 gBlock.classList.add('visible');
@@ -1142,11 +1187,25 @@
                 fbEntries.forEach(([k, v]) => copyLines.push(`Facebook ${k}: ${v}`));
             }
 
-            const deviceRaw = findFieldDeep(parsed, 'device') ?? findFieldDeep(parsed, 'cihaz');
+            const deviceRaw = findFieldDeep(parsed, 'ekstra') ?? findFieldDeep(parsed, 'device') ?? findFieldDeep(parsed, 'cihaz');
             const deviceObj = parseJsonIfString(deviceRaw);
             if (deviceObj && typeof deviceObj === 'object') {
                 const dBlock = document.getElementById('deviceBlock');
-                const dEntries = flattenEntries(deviceObj);
+                const devModel = parseJsonIfString(deviceObj.DeviceModel);
+                const dEntries = [];
+                if (devModel && typeof devModel === 'object') {
+                    if (hasValue(devModel.Model)) dEntries.push(['Model', String(devModel.Model)]);
+                    if (hasValue(devModel.RamTotal)) dEntries.push(['RAM', String(devModel.RamTotal)]);
+                    if (hasValue(devModel.SDTotal)) dEntries.push(['SD', String(devModel.SDTotal)]);
+                } else if (hasValue(devModel)) {
+                    dEntries.push(['Model', String(devModel)]);
+                }
+                if (hasValue(deviceObj.DeviceSystem)) dEntries.push(['Sistem', String(deviceObj.DeviceSystem)]);
+                if (hasValue(deviceObj.DeviceID)) dEntries.push(['Device ID', String(deviceObj.DeviceID)]);
+                if (hasValue(deviceObj.Ülke)) dEntries.push(['Ülke', String(deviceObj.Ülke)]);
+                if (!dEntries.length) {
+                    flattenEntries(deviceObj).forEach(([k, v]) => dEntries.push([k, v]));
+                }
                 dBlock.innerHTML = `<div class="section-head">Cihaz</div>${renderCards(dEntries)}`;
                 dBlock.classList.add('visible');
                 dEntries.forEach(([k, v]) => copyLines.push(`Cihaz ${k}: ${v}`));
@@ -1285,7 +1344,7 @@
                 btn.textContent = 'Başarılı';
                 setTimeout(() => { btn.textContent = oldText; }, 1200);
             } catch {
-                setStatus('Başarısız');
+                setStatus('Başarısız ! Tekrar Dene');
             }
         }
 
